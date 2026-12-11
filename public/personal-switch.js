@@ -1,4 +1,4 @@
-/* MSWQ published personal-flow navigation.
+/* ZNM_WQ published personal-flow navigation.
  * Use the exact standalone page entry as the homepage card. Each click
  * replaces the current document (and history entry) instead of mounting
  * multiple heavyweight readers in iframes.
@@ -53,7 +53,7 @@
    }
    signature=next;
   })().catch(error=>{
-   console.warn('MSWQ personal flow navigation:',error.message);
+   console.warn('ZNM_WQ personal flow navigation:',error.message);
   }).finally(()=>{inflight=null});
   return inflight;
  }
