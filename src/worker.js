@@ -469,12 +469,12 @@ function normalizedClientIP(value){
 }
 async function siteIpList(env){
  const object=await env.FILES.get(IP_ACCESS_KEY);
- if(!object)return {ips:[],updatedAt:''};
+ if(!object)return {enabled:true,ips:[],updatedAt:''};
  try{
   const data=JSON.parse(await object.text());
-  if(!Array.isArray(data.ips))return {ips:[],updatedAt:''};
-  return {ips:[...new Set(data.ips.map(normalizedClientIP).filter(Boolean))].slice(0,300),updatedAt:String(data.updatedAt||'')};
- }catch{return {ips:[],updatedAt:''}}
+  if(!Array.isArray(data.ips))return {enabled:true,ips:[],updatedAt:''};
+  return {enabled:data.enabled!==false,ips:[...new Set(data.ips.map(normalizedClientIP).filter(Boolean))].slice(0,300),updatedAt:String(data.updatedAt||'')};
+ }catch{return {enabled:true,ips:[],updatedAt:''}}
 }
 // Automatic bookmark covers. Fetch public metadata only, without visitor credentials.
 function bookmarkPreviewURL(raw,base){
@@ -654,7 +654,7 @@ async function handler(req,env){
  if(protectedPublicPath(p)){
   const ip=normalizedClientIP(req.headers.get('cf-connecting-ip'));
   const policy=await siteIpList(env);
-  if(!ip||!policy.ips.includes(ip)){
+  if(policy.enabled&&(!ip||!policy.ips.includes(ip))){
    if(p==='/'&&(method==='GET'||method==='HEAD'))return zwShareLanding(method);
    return deniedForIp(ip||'未知');
   }
@@ -845,19 +845,23 @@ async function handler(req,env){
  }
  if(method==='PUT'&&p==='/api/admin/ip-access'){
   const body=await parse(req,50000);
-  if(!Array.isArray(body.ips)||body.ips.length>300)return fail('IP 白名单必须为数组，最多 300 个',400);
+  if(!body||typeof body!=='object'||Array.isArray(body))return fail('请求格式无效',400);
+  if(body.enabled!==undefined&&typeof body.enabled!=='boolean')return fail('IP 限制开关必须为布尔值',400);
+  if(body.ips===undefined&&body.enabled===undefined)return fail('请提供白名单或限制开关',400);
+  if(body.ips!==undefined&&(!Array.isArray(body.ips)||body.ips.length>300))return fail('IP 白名单必须为数组，最多 300 个',400);
+  const {obj,data}=await ipPolicyForWrite(env);
+  const enabled=body.enabled===undefined?data.enabled!==false:body.enabled;
   const ips=[];
-  for(const raw of body.ips){
+  for(const raw of (body.ips===undefined?data.ips:body.ips)){
    const ip=normalizedClientIP(raw);
    if(!ip)return fail('IP 格式无效：'+cleanString(raw,80),400);
    if(!ips.includes(ip))ips.push(ip);
   }
-  const {obj,data}=await ipPolicyForWrite(env);
   if(typeof body.expectedUpdatedAt==='string'&&body.expectedUpdatedAt!==String(data.updatedAt||''))return fail('白名单已更新，请刷新后重试',409);
   const updatedAt=ipNextTime(data.updatedAt);
-  const saved=await env.FILES.put(IP_ACCESS_KEY,JSON.stringify({...data,ips,updatedAt}),{httpMetadata:{contentType:'application/json'},onlyIf:ipConditional(obj)});
+  const saved=await env.FILES.put(IP_ACCESS_KEY,JSON.stringify({...data,enabled,ips,updatedAt}),{httpMetadata:{contentType:'application/json'},onlyIf:ipConditional(obj)});
   if(!saved)return fail('白名单已更新，请刷新后重试',409);
-  return out({ok:true,ips,updatedAt,currentIp:normalizedClientIP(req.headers.get('cf-connecting-ip'))||''});
+  return out({ok:true,enabled,ips,updatedAt,currentIp:normalizedClientIP(req.headers.get('cf-connecting-ip'))||''});
  }
  if(method==='GET'&&p==='/api/admin/icons'){
   let cursor,icons=[];
@@ -1443,7 +1447,7 @@ async function ipBotWrite(env,obj,config){
 }
 async function ipPolicyForWrite(env){
  const obj=await env.FILES.get(IP_ACCESS_KEY);
- if(!obj)return {obj,data:{ips:[],updatedAt:''}};
+ if(!obj)return {obj,data:{enabled:true,ips:[],updatedAt:''}};
  let data;try{data=JSON.parse(await obj.text())}catch{throw Error('IP 白名单数据异常，未修改')};
  if(!Array.isArray(data?.ips)||data.ips.length>300||data.ips.some(x=>typeof x!=='string'||!normalizedClientIP(x)))throw Error('IP 白名单数据异常，未修改');
  return {obj,data};
