@@ -8,6 +8,7 @@ const root=process.cwd();
 const sourceFile=relative=>readFile(path.join(root,relative),'utf8');
 const manifest={
  html:'public/index.html',
+ sharePreview:'public/share-preview.base64',
  js:'public/app.js',
  css:'public/app.css',
  personalSwitch:'public/personal-switch.js',
