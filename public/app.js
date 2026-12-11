@@ -20,7 +20,7 @@ document.addEventListener('error',e=>{
  }
 },true);
 const coverPreview=url=>String(url||'').replace(/^\/api\/icon\/([a-f0-9-]{36})$/i,(_,id)=>iconPreview(id)).replace(/^\/api\/asset\/([a-f0-9-]{36})$/i,(_,id)=>'/api/admin/assets/'+id+'/file');
-const htmlUrl=id=>/^[a-f0-9-]{36}$/i.test(String(id||''))?'https://mswq-html.mosen6266-ms007.workers.dev/html/'+id+'/':'';
+const htmlUrl=id=>/^[a-f0-9-]{36}$/i.test(String(id||''))?'https://znm-wq-html.dapeng234567.workers.dev/html/'+id+'/':'';
 const shareUrl=item=>item?.kind==='html'?htmlUrl(item.content?.htmlAssetId):location.origin+itemHref(item);
 const absoluteHttpUrl=x=>{try{const v=new URL(x);return ['http:','https:'].includes(v.protocol)}catch{return false}};
 const builtinTypes={personal:'个人流程',group:'群剧本',document:'DOCX 文档',page:'自定义页面',link:'外部工具',bookmarks:'网址收藏',profile:'个人名片'};
@@ -101,7 +101,7 @@ function restoreHomeDOM(){
  ++publicNavSeq;
  const snapshot=homeSnapshot;homeSnapshot=null;
  root.replaceChildren(snapshot.fragment);
- document.title='MSWQ';
+ document.title='ZNM_WQ';
  S.viewer=null;S.preview=false;
  requestAnimationFrame(()=>window.scrollTo(0,snapshot.scrollY));
  return true;
@@ -158,7 +158,7 @@ async function applyHomeCatalog(data,seq,fromCache=false){
 async function showHome(reuseLoaded=false){
  const seq=++publicNavSeq;
  if(reuseLoaded&&restoreHomeDOM())return;
- document.title='MSWQ';S.preview=false;
+ document.title='ZNM_WQ';S.preview=false;
  const cached=readPublicCatalog();
  if(cached){
   await applyHomeCatalog(cached,seq,true);
@@ -265,7 +265,7 @@ function homeRender(){
   if(search)search.placeholder=isBookmarkTab?'搜索网址名称、域名、备注…':'搜索流程、剧本、文档、关键词…';
   return;
  }
- root.innerHTML=publicHeader()+'<section class="hero"><div class="hero-kicker">MSWQ DIGITAL WORKSPACE</div><h1>'+esc(c.headline||'内容与工具中心')+'</h1><p>'+esc(c.description||'打开你需要的流程或工具')+'</p><div class="search-box"><span>⌕</span><input id="homeSearch" placeholder="'+(isBookmarkTab?'搜索网址名称、域名、备注…':'搜索流程、剧本、文档、关键词…')+'" value="'+esc(S.search)+'" autocomplete="off"></div></section><main class="site-content">'+(c.announcement?'<div class="notice" style="margin-bottom:22px">'+esc(c.announcement)+'</div>':'')+'<div class="filters">'+types.map(t=>'<button class="filter '+(S.filter===t?'active':'')+'" data-action="filter" data-id="'+t+'">'+(t==='all'?'全部内容':esc(typeNames[t]))+'</button>').join('')+'<span id="mswqHomeCount" class="muted small" style="margin-left:auto">'+count+' 个'+(isBookmarkTab?'网址':'内容')+'</span></div><div id="mswqHomeResults" data-home-cache-key="'+(S.search.trim()?'':esc(S.filter))+'">'+content+'</div></main><footer class="footer">'+esc(c.footer||'© MSWQ · 内容发布平台')+'</footer>';
+ root.innerHTML=publicHeader()+'<section class="hero"><div class="hero-kicker">ZNM_WQ DIGITAL WORKSPACE</div><h1>'+esc(c.headline||'内容与工具中心')+'</h1><p>'+esc(c.description||'打开你需要的流程或工具')+'</p><div class="search-box"><span>⌕</span><input id="homeSearch" placeholder="'+(isBookmarkTab?'搜索网址名称、域名、备注…':'搜索流程、剧本、文档、关键词…')+'" value="'+esc(S.search)+'" autocomplete="off"></div></section><main class="site-content">'+(c.announcement?'<div class="notice" style="margin-bottom:22px">'+esc(c.announcement)+'</div>':'')+'<div class="filters">'+types.map(t=>'<button class="filter '+(S.filter===t?'active':'')+'" data-action="filter" data-id="'+t+'">'+(t==='all'?'全部内容':esc(typeNames[t]))+'</button>').join('')+'<span id="mswqHomeCount" class="muted small" style="margin-left:auto">'+count+' 个'+(isBookmarkTab?'网址':'内容')+'</span></div><div id="mswqHomeResults" data-home-cache-key="'+(S.search.trim()?'':esc(S.filter))+'">'+content+'</div></main><footer class="footer">'+esc(c.footer||'© MSWQ · 内容发布平台')+'</footer>';
 }
 function anchorButton(label,url){
  if(!urlOk(url))return '';
@@ -406,7 +406,7 @@ async function showReader(slugText,localItem=null,preloadedItem=null){
  if(navSeq!==publicNavSeq)return;
  S.viewer=item;S.preview=!!localItem;
  if(!S.settings){const pub=await api('/api/public');S.settings=pub.settings;applyCustomTypes(S.settings);}
- document.title=item.title+' · MSWQ';
+ document.title=item.title+' · ZNM_WQ';
  const content=item.content||{},blocks=content.blocks||[];
  // Sidebar navigation mirrors only green hint bubbles; full script remains in the main reader.
  const nav=blocks.map((b,i)=>({b,i})).filter(({b})=>b.type==='hint').map(({b,i},n)=>{
