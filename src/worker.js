@@ -182,7 +182,7 @@ function validateSpecialContent(incoming){
 function mswqReaderAddBackLink(html){
  const home='https://znm-wq.dapeng234567.workers.dev/';
  if(typeof html!=='string'||!html.toLowerCase().startsWith('<!doctype html>'))throw Error('原版 HTML 内容格式不正确');
- const css='\n.mswq-home-link{display:inline-flex;align-items:center;justify-content:center;width:max-content;max-width:100%;box-sizing:border-box;padding:8px 12px;margin:0 0 8px;color:#f1f1ef;background:#303234;border:1px solid #676a69;border-radius:9px;text-decoration:none;font-size:12px;font-weight:800;line-height:1.35;white-space:nowrap;cursor:pointer}.mswq-home-link:hover{color:#fff;border-color:#94b8a3;background:#3d4841}.mswq-home-link:focus-visible{outline:2px solid #71ce9c;outline-offset:3px}.top>.mswq-home-link{flex-shrink:0;margin:0 6px 0 0}\n';
+ const css='\n.mswq-home-link{display:inline-flex;align-items:center;justify-content:center;width:max-content;max-width:100%;box-sizing:border-box;padding:8px 12px;margin:0 0 8px;color:#f1f1ef;background:#303234;border:1px solid #676a69;border-radius:9px;text-decoration:none;font-size:12px;font-weight:800;line-height:1.35;white-space:nowrap;cursor:pointer}.mswq-home-link:hover{color:#fff;border-color:#90b6c0;background:#3c474a}.mswq-home-link:focus-visible{outline:2px solid #66cae2;outline-offset:3px}.top>.mswq-home-link{flex-shrink:0;margin:0 6px 0 0}\n';
  // Prefer the exact preceding browser-history entry. For direct/deep links, use the
  // same-origin referrer if available; the site homepage is only the final fallback.
  const backCode='if(document.referrer){if(history.length>1){history.back();return false;}try{var r=new URL(document.referrer);if(r.origin===location.origin&&r.href!==location.href){location.assign(r.href);return false;}}catch(e){}}return true;';
@@ -203,13 +203,13 @@ function mswqReaderAddBackLink(html){
 }
 // Decorate only ONLINE personal-flow pages. Keep original R2 HTML and groups unchanged.
 const PERSONAL_SWITCH_STYLE = [
- '#mswqPersonalSwitch{display:flex;align-items:center;gap:8px;max-width:100%;min-height:40px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:4px 0 7px;scrollbar-width:thin;scrollbar-color:#6a6b70 #242527}',
+ '#mswqPersonalSwitch{display:flex;align-items:center;gap:8px;max-width:100%;min-height:40px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:4px 0 7px;scrollbar-width:thin;scrollbar-color:#6a6b70 #222a2e}',
  '#mswqPersonalSwitch[hidden]{display:none!important}',
  '#mswqPersonalSwitch::-webkit-scrollbar{height:6px}#mswqPersonalSwitch::-webkit-scrollbar-thumb{background:#77787b;border-radius:8px}',
  '#mswqPersonalSwitch .mswq-personal-link{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;max-width:260px;min-height:36px;padding:9px 15px;border:1px solid #505155;border-radius:11px;background:#303133;color:#e0e0df;font:850 13px/1.4 Inter,"Segoe UI","Microsoft YaHei",system-ui,sans-serif;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .12s,border-color .12s}',
  '#mswqPersonalSwitch .mswq-personal-link:hover{background:#454649;border-color:#9a9b9d}',
  '#mswqPersonalSwitch .mswq-personal-link[aria-current="page"]{background:#eeeeec;border-color:#eeeeec;color:#161719;cursor:default}',
- '#mswqPersonalSwitch .mswq-personal-link:focus-visible{outline:2px solid #79d9ab;outline-offset:2px}',
+ '#mswqPersonalSwitch .mswq-personal-link:focus-visible{outline:2px solid #6dd5ee;outline-offset:2px}',
  '#flowTabs.mswq-personal-hide-local{display:none!important}',
  '@media(max-width:650px){#mswqPersonalSwitch .mswq-personal-link{max-width:185px;font-size:12px;padding:9px 11px}}'
 ].join('');
@@ -578,7 +578,7 @@ function protectedPublicPath(path){
   path.startsWith('/api/asset/')||path.startsWith('/api/icon/');
 }
 function deniedForIp(ip){
- return new Response('<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>访问受限</title><body style="font:16px system-ui,sans-serif;background:#141516;color:#f2f2f2;padding:clamp(30px,8vw,100px);text-align:center"><h1>403 · 当前 IP 未获授权</h1><p>此网站仅允许管理员加入白名单的 IP 访问。</p><p style="color:#aab0b2">当前访问 IP：'+ip.replace(/[<&"']/g,'')+'</p><p>请联系管理员添加后重新访问。</p></body></html>',{
+ return new Response('<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ZNM_WQ · 访问受限</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2262%22%20height%3D%2262%22%20rx%3D%2213%22%20fill%3D%22%23101214%22%20stroke%3D%22%23176c7c%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M9%2021h19L9%2043h19%22%20fill%3D%22none%22%20stroke%3D%22%23f0f5f7%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M34%2021l5%2022%207-14%207%2014%205-22%22%20fill%3D%22none%22%20stroke%3D%22%2313b8d0%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E"><body style="font:16px system-ui,sans-serif;background:#141516;color:#f2f2f2;padding:clamp(30px,8vw,100px);text-align:center"><h1>403 · 当前 IP 未获授权</h1><p>此网站仅允许管理员加入白名单的 IP 访问。</p><p style="color:#aab0b2">当前访问 IP：'+ip.replace(/[<&"']/g,'')+'</p><p>请联系管理员添加后重新访问。</p></body></html>',{
   status:403,headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff','vary':'CF-Connecting-IP'}
  });
 }
@@ -693,7 +693,7 @@ async function handler(req,env){
     }
     if(validExport){
      if(downloadReader){
-      const filename=(String(item.title||'MSWQ').replace(/[\\/:*?"<>|\u0000-\u001f\u007f]/g,'_').trim().slice(0,120)||'MSWQ')+'.html';
+      const filename=(String(item.title||'ZNM_WQ').replace(/[\\/:*?"<>|\u0000-\u001f\u007f]/g,'_').trim().slice(0,120)||'ZNM_WQ')+'.html';
       return new Response(exact.body,{status:200,headers:{
        'content-type':'text/html; charset=utf-8',
        'content-disposition':"attachment; filename*=UTF-8''"+encodeURIComponent(filename),
@@ -747,12 +747,12 @@ async function handler(req,env){
  if(p.startsWith('/api/docx/')){
   if(method!=='GET')return fail('公开文档服务不支持管理操作',405);
   if(!/^\/api\/docx\/templates(?:\/[a-f0-9-]{16,60}\/(?:docx|version))?$/.test(p))return fail('文档接口不存在',404);
-  if(!env.DOCX_DB||!env.DOCX_KV)return fail('MSWQ DOCX 独立模板存储未连接',503);
+  if(!env.DOCX_DB||!env.DOCX_KV)return fail('ZNM_WQ DOCX 独立模板存储未连接',503);
   const localPath=p.replace('/api/docx/','/api/');
   const target=new URL(localPath+url.search,url.origin);
   return DOCX_ADMIN_BACKEND.fetch(new Request(target,{method:'GET'}),{DB:env.DOCX_DB,KHMB:env.DOCX_KV},{});
  }
- if(method==='GET'&&p==='/api/health')return out({ok:true,app:'MSWQ',version:'1.5.3',testMode:false,twoFactor:true});
+ if(method==='GET'&&p==='/api/health')return out({ok:true,app:'ZNM_WQ',version:'1.5.3',testMode:false,twoFactor:true});
  if(method==='GET'&&p==='/api/public/bookmark-preview')return bookmarkPreview(req);
  if(method==='GET'&&p==='/api/public')return out(await fetchPublic(env));
  if(method==='GET'&&p.startsWith('/api/public/item/')){
@@ -816,11 +816,11 @@ async function handler(req,env){
  if(p.startsWith('/api/admin/docx/')){
   const apiPath=p.replace('/api/admin/docx/','/api/');
   if(method==='GET'&&apiPath==='/api/session')return out({admin:true});
-  if(['/api/login','/api/logout','/api/password'].includes(apiPath))return fail('MSWQ 测试后台无须此操作',404);
+  if(['/api/login','/api/logout','/api/password'].includes(apiPath))return fail('ZNM_WQ 测试后台无须此操作',404);
   const validTemplate=/^\/api\/templates(?:\/[a-f0-9-]{16,60}(?:\/(?:docx|version|rollback))?)?$/i.test(apiPath);
   if(!validTemplate&&apiPath!=='/api/order')return fail('DOCX 管理接口不存在',404);
   if(!['GET','POST','PUT','PATCH','DELETE'].includes(method))return fail('不支持的方法',405);
-  if(!env.DOCX_DB||!env.DOCX_KV)return fail('MSWQ DOCX 独立模板存储未连接',503);
+  if(!env.DOCX_DB||!env.DOCX_KV)return fail('ZNM_WQ DOCX 独立模板存储未连接',503);
   const target=new URL(apiPath+url.search,url.origin);
   return DOCX_ADMIN_BACKEND.fetch(new Request(target,req),{DB:env.DOCX_DB,KHMB:env.DOCX_KV},{});
  }
@@ -1408,7 +1408,7 @@ async function handler(req,env){
 }
 export default {async scheduled(controller,env){await hpScheduled(controller,env);await mmScheduled(controller,env)},async fetch(req,env){
  try{
-  if(!env.DB||!env.FILES)return fail('MSWQ 存储绑定未配置',503);
+  if(!env.DB||!env.FILES)return fail('ZNM_WQ 存储绑定未配置',503);
   return await handler(req,env);
  }catch(err){
   console.error('MSWQ error',err);
@@ -1596,14 +1596,14 @@ async function tgIpHandle(env,c,m,s,save,send,t){
  if(pair){
   const code=/^\/ipbind(?:@\w+)? ([a-f0-9]{32})$/i.exec(t)?.[1];
   if(!code||!data||data.ownerId||data.expires<=Date.now()||!await sameSecret(code.toLowerCase(),data.pairCode)){
-   await send('配对命令无效或已过期。请在 MSWQ 后台生成新配对命令。');return true;
+   await send('配对命令无效或已过期。请在 ZNM_WQ 后台生成新配对命令。');return true;
   }
   if(!await tgIpWrite(env,state,{ownerId:owner,pairCode:'',expires:0}))throw Error('配置已更新，请重试');
   s.mode='ip-access';await save();await send('✅ IP 白名单管理员绑定成功。\n现在发送任意含 IP 的文字即可自动添加。');return true;
  }
  if(!data?.ownerId||data.ownerId!==owner){
   if(s.mode==='ip-access'){s.mode='';await save()}
-  await send('🔒 IP 白名单仅限已绑定的管理员使用。请在 MSWQ 后台完成配对。');return true;
+  await send('🔒 IP 白名单仅限已绑定的管理员使用。请在 ZNM_WQ 后台完成配对。');return true;
  }
  if(button){
   s.mode='ip-access';await save();await send('🛡 IP 白名单\n发送包含 IPv4 或 IPv6 的任意文字，即可自动识别并添加。支持多个 IP，重复地址自动忽略。\n点击其他功能按钮即可退出。');return true;
@@ -1643,7 +1643,7 @@ async function tgBookmarkSendFile(c,chatId,result){
  const form=new FormData();
  form.append('chat_id',String(chatId));
  form.append('caption','🌐 网址收藏 · 共 '+result.total+' 个，完整列表见附件。');
- form.append('document',new Blob([result.fileText],{type:'text/plain;charset=utf-8'}),'MSWQ-bookmarks.txt');
+ form.append('document',new Blob([result.fileText],{type:'text/plain;charset=utf-8'}),'ZNM_WQ-bookmarks.txt');
  form.append('reply_markup',JSON.stringify(TG_MENU));
  const response=await fetch('https://api.telegram.org/bot'+c.token+'/sendDocument',{method:'POST',body:form});
  const data=await response.json();
@@ -1654,7 +1654,7 @@ async function tgBookmarkHandle(env,c,m,s,save,send,t){
  if(m?.chat?.type!=='private'||m.from?.is_bot||!Number.isSafeInteger(m.from?.id)||m.from.id<=0||m.chat.id!==m.from.id)return true;
  const state=await tgIpRead(env,c);
  if(state.data?.ownerId!==String(m.from.id)){
-  await send('🔒 网址收藏仅限已绑定的管理员使用。请在 MSWQ 后台完成管理员配对。');return true;
+  await send('🔒 网址收藏仅限已绑定的管理员使用。请在 ZNM_WQ 后台完成管理员配对。');return true;
  }
  s.mode='';await save();
  try{
