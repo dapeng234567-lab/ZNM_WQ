@@ -5,7 +5,7 @@ const ASSETS = __MSWQ_ASSETS__;
 const DOCX_ADMIN_BACKEND = __MSWQ_DOCX_API__;
 // Production admin is never accessible without a password and Google Authenticator TOTP.
 const MSWQ_TEST_OPEN_ADMIN = false;
-const HTML_VIEW_ORIGIN = 'https://mswq-html.mosen6266-ms007.workers.dev';
+const HTML_VIEW_ORIGIN = 'https://znm-wq-html.dapeng234567.workers.dev';
 const encoder = new TextEncoder();
 const enc = value => encoder.encode(value);
 const CORS_SAME_ORIGIN_ONLY = true;
@@ -180,7 +180,7 @@ function validateSpecialContent(incoming){
  return '';
 }
 function mswqReaderAddBackLink(html){
- const home='https://mswq.mosen6266-ms007.workers.dev/';
+ const home='https://znm-wq.dapeng234567.workers.dev/';
  if(typeof html!=='string'||!html.toLowerCase().startsWith('<!doctype html>'))throw Error('原版 HTML 内容格式不正确');
  const css='\n.mswq-home-link{display:inline-flex;align-items:center;justify-content:center;width:max-content;max-width:100%;box-sizing:border-box;padding:8px 12px;margin:0 0 8px;color:#f1f1ef;background:#303234;border:1px solid #676a69;border-radius:9px;text-decoration:none;font-size:12px;font-weight:800;line-height:1.35;white-space:nowrap;cursor:pointer}.mswq-home-link:hover{color:#fff;border-color:#94b8a3;background:#3d4841}.mswq-home-link:focus-visible{outline:2px solid #71ce9c;outline-offset:3px}.top>.mswq-home-link{flex-shrink:0;margin:0 6px 0 0}\n';
  // Prefer the exact preceding browser-history entry. For direct/deep links, use the
@@ -263,7 +263,7 @@ function record(r,includeContent=true){
 }
 async function config(env){
  const rows=await env.DB.prepare('SELECT key,value FROM settings').all();
- const out={brand:'MSWQ',headline:'内容与工具中心',description:'选择你需要查看的流程、剧本或文档',layout:'grid',footer:'',announcement:'',docx_url:'/docx',custom_types:[],hidden_types:[],type_labels:{},deleted_types:[],type_order:[],subgroups:[],item_subgroups:{}};
+ const out={brand:'ZNM_WQ',headline:'内容与工具中心',description:'选择你需要查看的流程、剧本或文档',layout:'grid',footer:'',announcement:'',docx_url:'/docx',custom_types:[],hidden_types:[],type_labels:{},deleted_types:[],type_order:[],subgroups:[],item_subgroups:{}};
  for(const {key,value} of rows.results||[]){
   if(key==='custom_types'){
    try{
