@@ -84,7 +84,7 @@ function orderedCategoryIds(settings){
  return [...new Set([...(settings?.type_order||[]),...keys])].filter(id=>keys.includes(id));
 }
 const blockNames={section:'流程分段',bilingual:'双语话术',text:'纯文本',hint:'绿色提示',wait:'等待步骤',button:'链接按钮',image:'图片',file:'附件'};
-const S={items:[],settings:null,admin:false,tab:'dashboard',edit:null,search:'',filter:'all',assets:[],assetsLoaded:false,viewer:null,picking:null,preview:false,returnTab:'library',libraryCategory:'all',bookmarkEntries:[],bookmarksLoaded:false,bookmarksPromise:null,bookmarksError:'',docxTemplates:[],docxTemplatesReady:false,docxTemplatesPromise:null,subgroupParent:'',icons:[],iconsLoaded:false,ipAccess:{ips:[],currentIp:'',updatedAt:''}};
+const S={items:[],settings:null,admin:false,tab:'dashboard',edit:null,search:'',filter:'all',assets:[],assetsLoaded:false,viewer:null,picking:null,preview:false,returnTab:'library',libraryCategory:'all',bookmarkEntries:[],bookmarksLoaded:false,bookmarksPromise:null,bookmarksError:'',docxTemplates:[],docxTemplatesReady:false,docxTemplatesPromise:null,subgroupParent:'',icons:[],iconsLoaded:false,ipAccess:{enabled:true,ips:[],currentIp:'',updatedAt:''}};
 let toastTimer;
 // Preserve the already-painted homepage when opening lightweight public cards.
 let homeSnapshot=null;
@@ -532,7 +532,7 @@ function discardAdminPanelCache(kind){
 }
 function adminRender(){
  const heading={dashboard:'后台总览',library:'内容管理',categories:'分类管理',bookmarks:'网址收藏管理',profile:'个人名片管理',editor:'内容编辑','html-files':'HTML 文件管理',icons:'图标管理','ip-access':'IP 访问限制',assets:'素材与文件管理',settings:'公开首页设置',import:'导入 / 导出',legacy:'原版流程编辑器','legacy-docx':'DOCX 模板后台','telegram-bot':'Telegram 机器人','holiday-bot':'节假日推送机器人','gmail-monitor':'Gmail 邮件监控'}[S.tab]||'管理后台';
- const summary={dashboard:'统一管理流程、剧本、页面与文档入口',library:'草稿不会被公开，点击发布后用户即可查看',categories:'全部分类都能重命名、拖动排序、隐藏、删除和恢复，不影响原有内容',bookmarks:'管理网址收藏列表并发布到前台',profile:'自由添加文字、链接、图片和视频',editor:'编辑完成后可以保存草稿或直接发布','html-files':'上传和管理 HTML 网页和完整工具包；支持预览、源文件与 ZIP 下载',icons:'独立图标库：不与文件素材重复、同步或互相删除','ip-access':'只有白名单 IP 可以访问前台网站及 HTML 工具',assets:'图片与文件保存在 ZNM_WQ 独立文件存储',settings:'更改公开页面标题、描述、布局与公告',import:'兼容群剧本和个人流程原版 JSON 备份',legacy:'你上传的完整本地编辑器，可直接同步发布到 ZNM_WQ','legacy-docx':'仅管理员可进入原 DOCX 模板管理功能','telegram-bot':'配置 Telegram 计算助手，自动连接和管理机器人','holiday-bot':'独立群组机器人，每天纽约时间上午 9 点推送','gmail-monitor':'绑定多个 Gmail 邮箱，统一发送邮件到达通知'}[S.tab];
+ const summary={dashboard:'统一管理流程、剧本、页面与文档入口',library:'草稿不会被公开，点击发布后用户即可查看',categories:'全部分类都能重命名、拖动排序、隐藏、删除和恢复，不影响原有内容',bookmarks:'管理网址收藏列表并发布到前台',profile:'自由添加文字、链接、图片和视频',editor:'编辑完成后可以保存草稿或直接发布','html-files':'上传和管理 HTML 网页和完整工具包；支持预览、源文件与 ZIP 下载',icons:'独立图标库：不与文件素材重复、同步或互相删除','ip-access':'控制前端访问范围及管理 IP 白名单',assets:'图片与文件保存在 ZNM_WQ 独立文件存储',settings:'更改公开页面标题、描述、布局与公告',import:'兼容群剧本和个人流程原版 JSON 备份',legacy:'你上传的完整本地编辑器，可直接同步发布到 ZNM_WQ','legacy-docx':'仅管理员可进入原 DOCX 模板管理功能','telegram-bot':'配置 Telegram 计算助手，自动连接和管理机器人','holiday-bot':'独立群组机器人，每天纽约时间上午 9 点推送','gmail-monitor':'绑定多个 Gmail 邮箱，统一发送邮件到达通知'}[S.tab];
  const action=S.tab==='library'?'<button class="btn green" data-action="new-html-card">＋ 添加 HTML 卡片</button><button class="btn green" data-action="open-docx-create">＋ 添加 DOCX 入口</button><button class="btn primary" data-action="new-item">＋ 新建其他内容</button>':S.tab==='bookmarks'||S.tab==='profile'?'<button class="btn green" data-action="new-special" data-id="'+S.tab+'">＋ 新建'+(S.tab==='profile'?'个人名片':'网址收藏夹')+'</button>':S.tab==='editor'?'<button class="btn" data-action="tab" data-id="'+esc(S.returnTab||'library')+'">← 返回列表</button>':'<a href="/" target="_blank" class="btn sm">查看前台 ↗</a>';
  // Both large editors are mounted once and reused. Hiding an iframe
  // retains its document, unsaved form state and initialized scripts.
@@ -1032,11 +1032,13 @@ function ipBotPanel(){
 }
 
 function ipAccessHtml(){
- const data=S.ipAccess||{},ips=data.ips||[];
- return row('前端网站 IP 白名单','只有已添加 IP 能访问 ZNM_WQ 前端及本站独立 HTML 工具，其他访问统一返回 403。',
+ const data=S.ipAccess||{},ips=data.ips||[],enabled=data.enabled!==false;
+ return row('IP 访问限制总开关','开关同时控制前端网站及独立 HTML 工具，后台登录保护不受影响。',
+  '<div class="ip-policy-control"><div><strong>IP 访问限制</strong><div class="small muted">'+(enabled?'已开启：仅白名单 IP 可访问前端。':'已关闭：所有 IP 均可直接访问前端。')+'</div></div><button type="button" class="ip-policy-switch'+(enabled?' is-on':'')+'" role="switch" aria-checked="'+enabled+'" aria-label="IP 访问限制" data-action="toggle-ip-access"><span class="ip-policy-track" aria-hidden="true"><span></span></span><span>'+(enabled?'已开启':'已关闭')+'</span></button></div>')+
+ row('前端网站 IP 白名单','关闭限制时保留现有白名单，重新开启后立即恢复白名单限制。',
   '<div class="notice"><strong>当前访问 IP：</strong><code>'+esc(data.currentIp||'无法识别')+'</code> '+
   '<button class="btn sm green" data-action="allow-my-ip" '+(!data.currentIp||ips.includes(data.currentIp)?'disabled':'')+'>＋ 将当前 IP 加入</button></div>'+
-  '<div class="notice" style="margin-top:12px">白名单现有 '+ips.length+' 个 IP。'+(!ips.length?'当前尚无获准 IP，所有前端访问都会被拒绝。':'保存后立即生效，请先保留自己的 IP。')+
+  '<div class="notice" style="margin-top:12px">白名单现有 '+ips.length+' 个 IP。'+(!enabled?'当前所有 IP 均可访问，白名单仅在重新开启限制时生效。':!ips.length?'当前尚无获准 IP，所有前端内容访问都会被拒绝。':'保存后立即生效，请先保留自己的 IP。')+
   ' 后台入口不受前台 IP 白名单限制，仍须管理员登录验证。</div>'+
   '<div class="subgroup-add-row"><input id="allowedIpEntry" placeholder="输入 IPv4 或 IPv6，例如 203.0.113.10" spellcheck="false" autocomplete="off">'+
   '<button class="btn green" data-action="allow-ip">＋ 添加允许的 IP</button></div>'+
@@ -1562,6 +1564,13 @@ case 'retry-bookmarks':{
  case 'ipbot-refresh':await loadIpAccess();adminRender();break;
  case 'ipbot-pair':if(confirm('生成新配对码将解除当前 Telegram 管理员绑定，继续？')){S.ipBotStatus=await api('/api/admin/ip-access-bot',{method:'POST',...jsonBody({action:'pair'})});adminRender();toast('配对码已更新')}break;
  case 'ipbot-stop':if(confirm('停用 IP 白名单机器人？现有白名单不会改变。')){S.ipBotStatus=await api('/api/admin/ip-access-bot',{method:'DELETE'});adminRender();toast('机器人已停用')}break;
+ case 'toggle-ip-access':{
+  const enabled=S.ipAccess.enabled===false;
+  if(!enabled&&!confirm('关闭 IP 限制后，任何人均可访问已发布的前端内容和独立 HTML 工具。确认关闭？'))break;
+  el.disabled=true;
+  try{await saveIpPolicy({enabled},enabled?'IP 访问限制已开启':'IP 访问限制已关闭，前端允许所有 IP')}finally{el.disabled=false}
+  break;
+ }
  case 'allow-my-ip':
   if(S.ipAccess.currentIp)await saveAllowedIps([...(S.ipAccess.ips||[]),S.ipAccess.currentIp]);
   break;
@@ -1572,7 +1581,7 @@ case 'retry-bookmarks':{
   await saveAllowedIps([...(S.ipAccess.ips||[]),ip]);break;
  }
  case 'remove-ip':
-  if(!confirm('确认移除 '+id+'？该 IP 将立即失去前端访问权限。'))break;
+  if(!confirm('确认移除 '+id+'？'+(S.ipAccess.enabled===false?'重新开启限制后该 IP 将不再获准访问。':'该 IP 将立即失去前端访问权限。')))break;
   await saveAllowedIps((S.ipAccess.ips||[]).filter(ip=>ip!==id));break;
  case 'upload-assets':await uploadAssets();break;
  case 'upload-icons':await uploadIcons();break;
@@ -1661,8 +1670,9 @@ async function uploadIcons(){
  }
  await loadIcons(true);adminRender();toast('图标库新增 '+count+' 张图片，文件素材未改变');
 }
-async function saveAllowedIps(ips){
- try{const next=await api('/api/admin/ip-access',{method:'PUT',...jsonBody({ips,expectedUpdatedAt:S.ipAccess.updatedAt||''})});S.ipAccess=next;adminRender();toast('IP 白名单已生效')}
+async function saveAllowedIps(ips){return saveIpPolicy({ips},'IP 白名单已保存')}
+async function saveIpPolicy(change,message){
+ try{const next=await api('/api/admin/ip-access',{method:'PUT',...jsonBody({...change,expectedUpdatedAt:S.ipAccess.updatedAt||''})});S.ipAccess=next;adminRender();toast(message)}
  catch(e){if(e.message.includes('白名单已更新')){await loadIpAccess();adminRender();toast('白名单已被更新，请重新操作')}else throw e}
 }
 async function uploadAssets(){
