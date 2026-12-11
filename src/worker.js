@@ -635,8 +635,16 @@ async function handleAdminThumbnail(env,req,kind,id){
  return new Response(req.method==='HEAD'?null:obj.body,{status:200,headers});
 }
 
+const ZW_SHARE_LANDING="<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"robots\" content=\"noindex,nofollow,max-image-preview:large\"><title>ZNM_WQ</title><meta name=\"description\" content=\"Digital Workspace\">\n <meta property=\"og:type\" content=\"website\">\n <meta property=\"og:site_name\" content=\"ZNM_WQ\">\n <meta property=\"og:title\" content=\"ZNM_WQ\">\n <meta property=\"og:description\" content=\"Digital Workspace\">\n <meta property=\"og:url\" content=\"https://znm-wq.dapeng234567.workers.dev/\">\n <meta property=\"og:image\" content=\"https://znm-wq.dapeng234567.workers.dev/share-preview.png\">\n <meta property=\"og:image:secure_url\" content=\"https://znm-wq.dapeng234567.workers.dev/share-preview.png\">\n <meta property=\"og:image:type\" content=\"image/png\">\n <meta property=\"og:image:width\" content=\"1200\">\n <meta property=\"og:image:height\" content=\"630\">\n <meta property=\"og:image:alt\" content=\"ZNM_WQ · ZW brand mark\">\n <meta name=\"twitter:card\" content=\"summary_large_image\">\n <meta name=\"twitter:title\" content=\"ZNM_WQ\">\n <meta name=\"twitter:description\" content=\"Digital Workspace\">\n <meta name=\"twitter:image\" content=\"https://znm-wq.dapeng234567.workers.dev/share-preview.png\">\n <meta name=\"twitter:image:alt\" content=\"ZNM_WQ · ZW brand mark\">\n <meta itemprop=\"name\" content=\"ZNM_WQ\">\n <meta itemprop=\"description\" content=\"Digital Workspace\">\n <meta itemprop=\"image\" content=\"https://znm-wq.dapeng234567.workers.dev/share-preview.png\">\n <link rel=\"image_src\" href=\"https://znm-wq.dapeng234567.workers.dev/share-preview.png\"><style>html{color-scheme:dark}body{margin:0;background:#101214;color:#f0f5f7;font:16px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;text-align:center}main{max-width:480px;padding:24px}img{display:block;width:100%;max-width:440px;margin:0 auto 22px;border-radius:12px}p{color:#94a5ad}</style></head><body><main><img src=\"/share-preview.png\" alt=\"ZNM_WQ\"><h1>当前 IP 未获授权</h1><p>此网站仅允许管理员加入白名单的 IP 访问。</p><p>请联系管理员添加后重新访问。</p></main></body></html>";
+function zwShareLanding(method){return new Response(method==='HEAD'?null:ZW_SHARE_LANDING,{status:200,headers:{'content-type':'text/html; charset=utf-8','cache-control':'private, no-store','vary':'CF-Connecting-IP','x-content-type-options':'nosniff','x-robots-tag':'noindex, nofollow, max-image-preview:large','content-security-policy':"default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}})}
 async function handler(req,env){
  const url=new URL(req.url),p=url.pathname,method=req.method;
+ // Only immutable branding is public; never load account or database contents for previews.
+ if(p==='/share-preview.png'&&(method==='GET'||method==='HEAD')){
+  const bytes=Uint8Array.from(atob(ASSETS.sharePreview.trim()),c=>c.charCodeAt(0));
+  return new Response(method==='HEAD'?null:bytes,{headers:{'content-type':'image/png','content-length':String(bytes.length),'cache-control':'public, max-age=86400','x-content-type-options':'nosniff'}});
+ }
+ if(p==='/robots.txt'&&(method==='GET'||method==='HEAD'))return new Response(method==='HEAD'?null:'User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /view/\nDisallow: /docx\nAllow: /share-preview.png\nAllow: /\n',{headers:{'content-type':'text/plain; charset=utf-8','cache-control':'public, max-age=3600'}});
  if(p===TG_HOOK)return tgWebhook(req,env);
  if(p===HP_HOOK)return hpWebhook(req,env);
  if(p===MM_HOOK)return mmWebhook(req,env);
@@ -646,7 +654,11 @@ async function handler(req,env){
  if(protectedPublicPath(p)){
   const ip=normalizedClientIP(req.headers.get('cf-connecting-ip'));
   const policy=await siteIpList(env);
-  if(!ip||!policy.ips.includes(ip))return deniedForIp(ip||'未知');
+  if(!ip||!policy.ips.includes(ip)){
+   if(p==='/'&&(method==='GET'||method==='HEAD'))return zwShareLanding(method);
+   return deniedForIp(ip||'未知');
+  }
+  if(p==='/'&&method==='HEAD')return zwShareLanding(method);
  }
  // Previously copied root template URLs now use the same MSWQ frame as new links.
  // Bare /docx (or /docx?embed=1) remains the underlying read-only workspace.
