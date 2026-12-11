@@ -192,7 +192,7 @@ async function mswqBackupInventory(env){
 async function mswqFullBackupResponse(env){
  const all=await mswqBackupInventory(env);
  const sourceRepo=/^[\w.-]+\/[\w.-]+$/.test(String(env.MSWQ_BACKUP_GITHUB_REPO||''))
-  ?String(env.MSWQ_BACKUP_GITHUB_REPO):'mosen6266-netizen/MSWQ';
+  ?String(env.MSWQ_BACKUP_GITHUB_REPO):'dapeng234567-lab/ZNM_WQ';
  // Bundle the exact deployed source files, avoiding an outbound GitHub request.
  // The complete source snapshot is updated in private R2 on every release.
  const sourceSnapshot=await env.FILES.get('mswq-private/source-snapshot-v1.json');
@@ -303,6 +303,6 @@ async function mswqBackupInventoryResponse(env){
   ok:true,format:'mswq-full-migration-v1',
   tables:{main,docx},r2Objects:data.r2.length,
   r2Bytes:data.r2.reduce((a,x)=>a+(x.size||0),0),docxKvKeys:data.kv.length,
-  sourceRepo:String(env.MSWQ_BACKUP_GITHUB_REPO||'mosen6266-netizen/MSWQ')
+  sourceRepo:String(env.MSWQ_BACKUP_GITHUB_REPO||'dapeng234567-lab/ZNM_WQ')
  });
 }
