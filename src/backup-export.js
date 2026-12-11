@@ -199,7 +199,7 @@ async function mswqFullBackupResponse(env){
  if(!sourceSnapshot)throw Error('完整源码快照尚未上传，本次备份已取消');
  const sourceFiles=JSON.parse(await sourceSnapshot.text());
  const assetPaths={
-  html:'public/index.html',js:'public/app.js',css:'public/app.css',
+  html:'public/index.html',sharePreview:'public/share-preview.base64',js:'public/app.js',css:'public/app.css',
   personalSwitch:'public/personal-switch.js',bridge:'public/legacy-bridge.js',
   legacy:'legacy/flow-editor.html',docx:'legacy/docx-public.html',
   packageUpload:'public/package-upload.js',packageUI:'public/html-package-ui.js'
