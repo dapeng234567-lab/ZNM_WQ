@@ -1,4 +1,4 @@
-/* MSWQ bridge for the original user-supplied editor.
+/* ZNM_WQ bridge for the original user-supplied editor.
    Runs ONLY inside authenticated /admin/legacy-editor.
    Never publishes without the administrator pressing a publish button. */
 (()=>{
@@ -30,13 +30,13 @@ modal.style.cssText='position:fixed;inset:0;z-index:999999;background:#000d;disp
 document.body.appendChild(modal);
 const btn=document.createElement('button');
 btn.textContent='☁ 保存草稿 / 发布到前端';
-btn.title='把当前编辑器中的群剧本或个人流程保存到 MSWQ 云端';
-btn.style.cssText='position:fixed;right:22px;bottom:22px;z-index:99999;background:#176345;color:#fff;border:1px solid #53bf8c;border-radius:12px;padding:12px 17px;font-size:13px;font-weight:800;box-shadow:0 9px 30px #0008;cursor:pointer';
+btn.title='把当前编辑器中的群剧本或个人流程保存到 ZNM_WQ 云端';
+btn.style.cssText='position:fixed;right:22px;bottom:22px;z-index:99999;background:#0e6074;color:#fff;border:1px solid #46bad7;border-radius:12px;padding:12px 17px;font-size:13px;font-weight:800;box-shadow:0 9px 30px #0008;cursor:pointer';
 document.body.appendChild(btn);
 function updateFloatingPublishLabel(){
  const personal=document.body.classList.contains('p-on');
  btn.textContent=personal?'☁ 发布当前个人流程':'☁ 保存草稿 / 发布到前端';
- btn.title=personal?'发布左侧当前选中的个人流程':'把群剧本保存到 MSWQ 云端';
+ btn.title=personal?'发布左侧当前选中的个人流程':'把群剧本保存到 ZNM_WQ 云端';
 }
 updateFloatingPublishLabel();
 new MutationObserver(updateFloatingPublishLabel).observe(document.body,{attributes:true,attributeFilter:['class']});
@@ -68,11 +68,11 @@ if(mergeExport){
  mergePublish.id='mswqPublishSelected';
  mergePublish.type='button';mergePublish.className='p-btn green';
  mergePublish.textContent='☁ 发布所选到前端';
- mergePublish.title='把勾选的每一套个人流程发布为独立网页，可在MSWQ首页看到';
+ mergePublish.title='把勾选的每一套个人流程发布为独立网页，可在ZNM_WQ首页看到';
  mergeExport.insertAdjacentElement('afterend',mergePublish);
  const info=document.createElement('div');
  info.id='mswqMergePublishResults';
- info.style.cssText='font-size:12px;line-height:1.75;color:#b8e8cc;white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto';
+ info.style.cssText='font-size:12px;line-height:1.75;color:#b2e5f3;white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto';
  mergeExport.closest('.p-dialog-body')?.insertBefore(info,mergeExport.parentElement);
  mergePublish.onclick=publishMergeSelected;
 }
@@ -103,7 +103,7 @@ async function publishCurrentPersonal(){
  if(!selected)return alert('当前流程尚未保存，请先保存后重试');
  bridgePublishing=true;
  modal.style.display='flex';
- modal.innerHTML='<div style="width:min(620px,94vw);max-height:88vh;overflow:auto;border:1px solid #595e5a;border-radius:17px;background:#222425;color:#f6f6f5;padding:22px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><strong>发布当前个人流程</strong><button id="mswqClose" disabled>关闭</button></div><div id="mswqBridgeMsg" style="white-space:pre-wrap;color:#acd9bd;font-size:13px;margin-top:15px;overflow-wrap:anywhere"></div></div>';
+ modal.innerHTML='<div style="width:min(620px,94vw);max-height:88vh;overflow:auto;border:1px solid #595e5a;border-radius:17px;background:#222425;color:#f6f6f5;padding:22px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><strong>发布当前个人流程</strong><button id="mswqClose" disabled>关闭</button></div><div id="mswqBridgeMsg" style="white-space:pre-wrap;color:#a7d6e3;font-size:13px;margin-top:15px;overflow-wrap:anywhere"></div></div>';
  const closeButton=$('#mswqClose');
  closeButton.onclick=close;
  try{await syncOne(selected,true,report);}
@@ -113,7 +113,7 @@ async function publishCurrentPersonal(){
 function show(){
  const all=files().filter(x=>x.kind==='group');
  modal.style.display='flex';
- modal.innerHTML='<div style="width:min(620px,94vw);max-height:88vh;overflow:auto;border:1px solid #595e5a;border-radius:17px;background:#222425;color:#f6f6f5;padding:22px;box-shadow:0 30px 80px #000c"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><strong style="font-size:18px">同步到 MSWQ 在线前台</strong><button id="mswqClose" style="border:1px solid #555;background:#333;color:white;border-radius:8px;padding:5px 10px">关闭</button></div><p style="color:#adb3b1;font-size:12px;line-height:1.7">选择要发布的流程，系统直接上传与本编辑器「导出纯查看版 HTML」一致的原版页面。不会改用 MSWQ 的其它阅读样式。已经发布过的旧流程也可在这里重新发布一次，公开链接不变。</p><select id="mswqBridgeChoose" style="width:100%;background:#191b1c;color:#fff;border:1px solid #515351;border-radius:9px;padding:12px;margin:10px 0 18px">'+(all.length?all.map((x,i)=>'<option value="'+i+'">'+typeLabels[x.kind]+' · '+esc(x.data.name||'未命名')+(x.kind==='group'&&x.data.mswqImportedFromHtml?'（HTML 导入）':'')+'</option>').join(''):'<option>没有找到编辑器数据</option>')+'</select><div style="display:flex;gap:9px;flex-wrap:wrap"><button id="mswqDraft" '+(all.length?'':'disabled')+' style="border:1px solid #797a7c;background:#383a3b;border-radius:10px;color:#fff;padding:10px 15px;cursor:pointer">保存到后台草稿</button><button id="mswqPublish" '+(all.length?'':'disabled')+' style="border:1px solid #56c991;background:#176b48;border-radius:10px;color:#fff;font-weight:bold;padding:10px 15px;cursor:pointer">立即发布到前台</button></div><div id="mswqBridgeMsg" style="white-space:pre-wrap;color:#acd9bd;font-size:12px;margin-top:15px;overflow-wrap:anywhere"></div></div>';
+ modal.innerHTML='<div style="width:min(620px,94vw);max-height:88vh;overflow:auto;border:1px solid #595e5a;border-radius:17px;background:#222425;color:#f6f6f5;padding:22px;box-shadow:0 30px 80px #000c"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><strong style="font-size:18px">同步到 ZNM_WQ 在线前台</strong><button id="mswqClose" style="border:1px solid #555;background:#333;color:white;border-radius:8px;padding:5px 10px">关闭</button></div><p style="color:#adb3b1;font-size:12px;line-height:1.7">选择要发布的流程，系统直接上传与本编辑器「导出纯查看版 HTML」一致的原版页面。不会改用 ZNM_WQ 的其它阅读样式。已经发布过的旧流程也可在这里重新发布一次，公开链接不变。</p><select id="mswqBridgeChoose" style="width:100%;background:#191b1c;color:#fff;border:1px solid #515351;border-radius:9px;padding:12px;margin:10px 0 18px">'+(all.length?all.map((x,i)=>'<option value="'+i+'">'+typeLabels[x.kind]+' · '+esc(x.data.name||'未命名')+(x.kind==='group'&&x.data.mswqImportedFromHtml?'（HTML 导入）':'')+'</option>').join(''):'<option>没有找到编辑器数据</option>')+'</select><div style="display:flex;gap:9px;flex-wrap:wrap"><button id="mswqDraft" '+(all.length?'':'disabled')+' style="border:1px solid #797a7c;background:#383a3b;border-radius:10px;color:#fff;padding:10px 15px;cursor:pointer">保存到后台草稿</button><button id="mswqPublish" '+(all.length?'':'disabled')+' style="border:1px solid #48c4e2;background:#0d687d;border-radius:10px;color:#fff;font-weight:bold;padding:10px 15px;cursor:pointer">立即发布到前台</button></div><div id="mswqBridgeMsg" style="white-space:pre-wrap;color:#a7d6e3;font-size:12px;margin-top:15px;overflow-wrap:anywhere"></div></div>';
  $('#mswqClose').onclick=close;
  if(!all.length)return;
  $('#mswqDraft').onclick=()=>sync(all,false);
@@ -267,13 +267,13 @@ async function syncOne(selected,publish,notify=report){
   try{localStorage.setItem(KEY,JSON.stringify(remembered))}
   catch(e){console.warn('浏览器存储已满，发布关联仍可通过公开路径从云端恢复',e)}
   const publicUrl=location.origin+'/view/'+encodeURIComponent(saved.slug);
-  notify((publish?'原版 HTML 已成功发布':'原版 HTML 已保存为草稿')+'：'+saved.title+(warnings.length?'\\n⚠ '+warnings.length+' 个附件未同步，请在 MSWQ 素材库补充':'')+(groupLocalUnsaved?'\\n⚠ 本机持久化失败，但本次原版 HTML 已保存在 MSWQ 云端；建议导出编辑备份':'')+'\\n访问地址：'+publicUrl);
+  notify((publish?'原版 HTML 已成功发布':'原版 HTML 已保存为草稿')+'：'+saved.title+(warnings.length?'\\n⚠ '+warnings.length+' 个附件未同步，请在 ZNM_WQ 素材库补充':'')+(groupLocalUnsaved?'\\n⚠ 本机持久化失败，但本次原版 HTML 已保存在 ZNM_WQ 云端；建议导出编辑备份':'')+'\\n访问地址：'+publicUrl);
   if(notify===report){
    const target=$('#mswqBridgeMsg');
    if(target){
     const a=document.createElement('a');a.href=publicUrl;a.target='_blank';a.rel='noopener';
     a.textContent=publish?'查看已发布的前台页面 ↗':'流程链接（草稿尚未公开）';
-    a.style.cssText='display:block;color:#92dcb4;margin-top:8px';target.appendChild(a);
+    a.style.cssText='display:block;color:#89d8ec;margin-top:8px';target.appendChild(a);
    }
   }
   return {ok:true,saved,url:publicUrl,warnings};
@@ -311,7 +311,7 @@ async function publishMergeSelected(){
    for(const result of successes){
     const a=document.createElement('a');a.href=result.url;a.target='_blank';a.rel='noopener';
     a.textContent='↗ '+result.saved.title;
-    a.style.cssText='display:block;color:#8fe1b0;text-decoration:underline;margin-top:5px';info.appendChild(a);
+    a.style.cssText='display:block;color:#85ddf3;text-decoration:underline;margin-top:5px';info.appendChild(a);
    }
    if(failures.length){
     const err=document.createElement('div');err.textContent=failures.join('\\n');
