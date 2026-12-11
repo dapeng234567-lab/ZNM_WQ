@@ -16,13 +16,14 @@ function normalizedClientIP(value){
  return parts.map(Number).join('.');
 }
 async function allowedIp(request,env){
- const ip=normalizedClientIP(request.headers.get('cf-connecting-ip'));
- if(!ip)return false;
  const file=await env.FILES.get(IP_ACCESS_KEY);
  if(!file)return false;
  try{
   const policy=JSON.parse(await file.text());
-  return Array.isArray(policy.ips)&&policy.ips.includes(ip);
+  if(!Array.isArray(policy.ips))return false;
+  if(policy.enabled===false)return true;
+  const ip=normalizedClientIP(request.headers.get('cf-connecting-ip'));
+  return !!ip&&policy.ips.map(normalizedClientIP).includes(ip);
  }catch{return false}
 }
 const UUID=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
