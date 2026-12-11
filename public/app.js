@@ -1,4 +1,4 @@
-/* MSWQ front end: public read-only site + authenticated content dashboard */
+/* ZNM_WQ front end: public read-only site + authenticated content dashboard */
 (function(){
 'use strict';
 const root=document.getElementById('app');
@@ -46,7 +46,7 @@ function listCoverButton(item){
  const cover=item.thumbnail||'';
  return '<button type="button" draggable="false" class="list-cover-button tile-image'+(cover?' tile-image--custom':'')+'" data-action="list-cover" data-id="'+esc(item.id)+'" title="单击更换封面" aria-label="更换卡片封面">'+
  (cover?'<img draggable="false" src="'+esc(thumbCover(cover))+'" data-thumb-fallback="'+esc(coverPreview(cover))+'" alt="" loading="lazy" decoding="async">':'')+
- '<span class="tile-brand"><span>MS</span><em>WQ</em></span><span class="list-cover-edit" aria-hidden="true">✎</span></button>';
+ '<span class="tile-brand"><span>Z</span><em>W</em></span><span class="list-cover-edit" aria-hidden="true">✎</span></button>';
 }
 async function openListCover(item){
  await loadIcons();
@@ -71,13 +71,13 @@ function updateListCoverPreview(thumbnail){
 function coverPickerHtml(item){
  const cover=item.thumbnail||'';
  return '<div class="field"><label>卡片顶部封面图片 / 图标</label>'+
-  (cover?'<div class="cover-editor-preview"><img src="'+esc(thumbCover(cover))+'" data-thumb-fallback="'+esc(coverPreview(cover))+'" alt="当前卡片封面" loading="lazy" decoding="async"></div>':'<div class="muted small">当前使用默认 MSWQ 卡片顶部背景。</div>')+
+  (cover?'<div class="cover-editor-preview"><img src="'+esc(thumbCover(cover))+'" data-thumb-fallback="'+esc(coverPreview(cover))+'" alt="当前卡片封面" loading="lazy" decoding="async"></div>':'<div class="muted small">当前使用默认 ZNM_WQ 卡片顶部背景。</div>')+
   '<div class="flex cover-editor-actions" style="flex-wrap:wrap;margin:10px 0">'+
   '<button class="btn sm green" data-action="pick-cover">从图标库选择</button>'+
   '<label class="btn sm special-upload-label">直接上传图片<input id="coverUpload" type="file" accept=".png,.jpg,.jpeg,.webp,.gif,image/png,image/jpeg,image/webp,image/gif"></label>'+
   (cover?'<button class="btn sm danger" data-action="clear-cover">清除封面</button>':'')+'</div>'+
   '<input data-field="thumbnail" value="'+esc(cover)+'" placeholder="也可以粘贴图片链接，如 /api/asset/..." />'+
-  '<div class="muted small">首页卡片顶部显示这张图片，MSWQ 品牌标识保持不变。</div></div>';
+  '<div class="muted small">首页卡片顶部显示这张图片，ZNM_WQ 品牌标识保持不变。</div></div>';
 }
 function orderedCategoryIds(settings){
  const keys=Object.keys(typeNames).filter(id=>!(settings?.deleted_types||[]).includes(id));
@@ -126,7 +126,7 @@ function field(name,value,prop,placeholder='',kind='input'){
  const v=esc(value||'');
  return '<div class="field"><label>'+esc(name)+'</label>'+(kind==='textarea'?'<textarea data-field="'+prop+'" placeholder="'+esc(placeholder)+'">'+v+'</textarea>':'<input data-field="'+prop+'" value="'+v+'" placeholder="'+esc(placeholder)+'">')+'</div>';
 }
-function publicHeader(back=false){return '<header class="topbar'+(back?' topbar-with-back':'')+'">'+(back?'<a class="topbar-back" href="/" data-mswq-back="true" aria-label="返回">返回</a>':'')+'<div class="brand">MS<em>WQ</em></div><span class="caption">CONTENT & TOOLS</span><div class="right"><span class="pill">公开内容中心</span></div></header>'}
+function publicHeader(back=false){return '<header class="topbar'+(back?' topbar-with-back':'')+'">'+(back?'<a class="topbar-back" href="/" data-mswq-back="true" aria-label="返回">返回</a>':'')+'<div class="brand"><span class="zw-mark" aria-hidden="true">Z<em>W</em></span><span class="zw-name">ZNM_WQ</span></div><span class="caption">CONTENT & TOOLS</span><div class="right"><span class="pill">公开内容中心</span></div></header>'}
 function itemHref(x){return '/view/'+encodeURIComponent(x.slug)}
 const PUBLIC_CACHE_KEY='mswq-public-catalog-v2';
 function readPublicCatalog(){
@@ -164,7 +164,7 @@ async function showHome(reuseLoaded=false){
   await applyHomeCatalog(cached,seq,true);
   // Recheck published changes immediately without blocking already painted UI.
   void api('/api/public').then(next=>applyHomeCatalog(next,seq,false))
-   .catch(e=>console.warn('MSWQ public list revalidation:',e.message));
+   .catch(e=>console.warn('ZNM_WQ public list revalidation:',e.message));
   return;
  }
  root.innerHTML=publicHeader()+'<main class="loading">加载已发布的内容…</main>';
@@ -203,7 +203,7 @@ function homeRender(){
   const direct=x.direct_url&&absoluteHttpUrl(x.direct_url)?x.direct_url:'';
   const destination=direct?direct:itemHref(x);
   const tabAttrs=direct?' target="_blank" rel="noopener noreferrer"':'';
-  return '<a class="tile" href="'+esc(destination)+'"'+tabAttrs+'><div class="tile-image'+(x.thumbnail?' tile-image--custom':'')+'">'+(x.thumbnail?'<img src="'+esc(x.thumbnail)+'" alt="" loading="lazy" decoding="async" fetchpriority="low">':'')+'<div class="tile-brand" aria-hidden="true"><span>MS</span><em>WQ</em></div></div><div class="tile-body"><span class="pill">'+typeIcon(x.kind)+' '+esc(x.kind==='html'?'HTML 文件':typeNames[x.kind]||'内容')+'</span><h3>'+esc(x.title)+'</h3><p>'+esc(x.description||typeNames[x.category]||x.category||'点击打开内容')+'</p><div class="tile-bottom"><span>'+esc(typeNames[x.category]||x.category||fmt(x.updated_at))+'</span><span>'+(direct?'打开完整页面 ↗':x.kind==='document'?'打开文档工具 →':'查看内容 →')+'</span></div></div></a>';
+  return '<a class="tile" href="'+esc(destination)+'"'+tabAttrs+'><div class="tile-image'+(x.thumbnail?' tile-image--custom':'')+'">'+(x.thumbnail?'<img src="'+esc(x.thumbnail)+'" alt="" loading="lazy" decoding="async" fetchpriority="low">':'')+'<div class="tile-brand" aria-hidden="true"><span>Z</span><em>W</em></div></div><div class="tile-body"><span class="pill">'+typeIcon(x.kind)+' '+esc(x.kind==='html'?'HTML 文件':typeNames[x.kind]||'内容')+'</span><h3>'+esc(x.title)+'</h3><p>'+esc(x.description||typeNames[x.category]||x.category||'点击打开内容')+'</p><div class="tile-bottom"><span>'+esc(typeNames[x.category]||x.category||fmt(x.updated_at))+'</span><span>'+(direct?'打开完整页面 ↗':x.kind==='document'?'打开文档工具 →':'查看内容 →')+'</span></div></div></a>';
  };
  const cards=(isBookmarkTab?items.filter(x=>['document','html'].includes(x.kind)):items).map(cardFor).join('');
  const layoutClass=(c.layout||'grid')==='list'?'list-view':(c.layout||'grid')==='compact'?'compact-view':'';
@@ -265,7 +265,7 @@ function homeRender(){
   if(search)search.placeholder=isBookmarkTab?'搜索网址名称、域名、备注…':'搜索流程、剧本、文档、关键词…';
   return;
  }
- root.innerHTML=publicHeader()+'<section class="hero"><div class="hero-kicker">ZNM_WQ DIGITAL WORKSPACE</div><h1>'+esc(c.headline||'内容与工具中心')+'</h1><p>'+esc(c.description||'打开你需要的流程或工具')+'</p><div class="search-box"><span>⌕</span><input id="homeSearch" placeholder="'+(isBookmarkTab?'搜索网址名称、域名、备注…':'搜索流程、剧本、文档、关键词…')+'" value="'+esc(S.search)+'" autocomplete="off"></div></section><main class="site-content">'+(c.announcement?'<div class="notice" style="margin-bottom:22px">'+esc(c.announcement)+'</div>':'')+'<div class="filters">'+types.map(t=>'<button class="filter '+(S.filter===t?'active':'')+'" data-action="filter" data-id="'+t+'">'+(t==='all'?'全部内容':esc(typeNames[t]))+'</button>').join('')+'<span id="mswqHomeCount" class="muted small" style="margin-left:auto">'+count+' 个'+(isBookmarkTab?'网址':'内容')+'</span></div><div id="mswqHomeResults" data-home-cache-key="'+(S.search.trim()?'':esc(S.filter))+'">'+content+'</div></main><footer class="footer">'+esc(c.footer||'© MSWQ · 内容发布平台')+'</footer>';
+ root.innerHTML=publicHeader()+'<section class="hero"><div class="hero-kicker">ZNM_WQ DIGITAL WORKSPACE</div><h1>'+esc(c.headline||'内容与工具中心')+'</h1><p>'+esc(c.description||'打开你需要的流程或工具')+'</p><div class="search-box"><span>⌕</span><input id="homeSearch" placeholder="'+(isBookmarkTab?'搜索网址名称、域名、备注…':'搜索流程、剧本、文档、关键词…')+'" value="'+esc(S.search)+'" autocomplete="off"></div></section><main class="site-content">'+(c.announcement?'<div class="notice" style="margin-bottom:22px">'+esc(c.announcement)+'</div>':'')+'<div class="filters">'+types.map(t=>'<button class="filter '+(S.filter===t?'active':'')+'" data-action="filter" data-id="'+t+'">'+(t==='all'?'全部内容':esc(typeNames[t]))+'</button>').join('')+'<span id="mswqHomeCount" class="muted small" style="margin-left:auto">'+count+' 个'+(isBookmarkTab?'网址':'内容')+'</span></div><div id="mswqHomeResults" data-home-cache-key="'+(S.search.trim()?'':esc(S.filter))+'">'+content+'</div></main><footer class="footer">'+esc(c.footer||'© ZNM_WQ · 内容发布平台')+'</footer>';
 }
 function anchorButton(label,url){
  if(!urlOk(url))return '';
@@ -382,7 +382,7 @@ async function showReader(slugText,localItem=null,preloadedItem=null){
  try{
  // DOCX template-specific share links are a virtual workspace, not D1 items.
  // A /view/docx-workspace?template=<id> link must work without an additional
- // "publish content" step in the MSWQ content dashboard.
+ // "publish content" step in the ZNM_WQ content dashboard.
  let item=preloadedItem||localItem;
  if(!item&&slugText==='docx-workspace'){
   const id=new URLSearchParams(location.search).get('template')||'';
@@ -426,7 +426,7 @@ async function showReader(slugText,localItem=null,preloadedItem=null){
    const selectedTemplate=new URL(location.href).searchParams.get('template')||content.templateId;
    if(selectedTemplate)target.searchParams.set('template',selectedTemplate);
    // /docx?template=... is also a public-facing link. Mark this nested document
-   // instance explicitly so it doesn't render the MSWQ shell inside itself.
+   // instance explicitly so it doesn't render the ZNM_WQ shell inside itself.
    if(target.origin===location.origin&&(target.pathname==='/docx'||target.pathname==='/docx/'))target.searchParams.set('embed','1');
    docUrl=target.href;
   }catch{
@@ -450,7 +450,7 @@ async function showReader(slugText,localItem=null,preloadedItem=null){
  const showPersonalSwitch=item.kind==='personal'&&!S.preview;
  root.innerHTML='<div class="reader-shell'+(showPersonalSwitch?' reader-shell-personal':'')+'"><header class="reader-top"><a href="/" data-mswq-back="true" class="btn sm">返回</a><h1>'+esc(item.title)+'</h1><span class="pill">'+esc(typeNames[item.kind]||'内容')+'</span>'+(!S.preview&&['personal','group'].includes(item.kind)?'<a class="btn sm" href="/view/'+encodeURIComponent(item.slug)+'?download=1" download>下载 HTML</a>':'')+(S.preview?'<button class="btn sm" data-action="back-edit">返回编辑</button>':'')+'</header>'+
   (showPersonalSwitch?'<nav id="mswqPersonalSwitch" aria-label="全部个人流程快速切换" hidden></nav>':'')+
-  '<div class="reader-grid'+(nav?'':' reader-no-sidebar')+'"><main class="reader-main"><div class="muted small">'+esc(item.category||'MSWQ')+'　'+esc(item.description||'')+'</div><h1 style="margin:8px 0 24px;font-size:27px">'+esc(item.title)+'</h1>'+body+'</main>'+(nav?'<aside class="reader-aside"><h3>绿色提示导航</h3>'+nav+'</aside>':'')+'</div></div>';
+  '<div class="reader-grid'+(nav?'':' reader-no-sidebar')+'"><main class="reader-main"><div class="muted small">'+esc(item.category||'ZNM_WQ')+'　'+esc(item.description||'')+'</div><h1 style="margin:8px 0 24px;font-size:27px">'+esc(item.title)+'</h1>'+body+'</main>'+(nav?'<aside class="reader-aside"><h3>绿色提示导航</h3>'+nav+'</aside>':'')+'</div></div>';
  if(showPersonalSwitch){
   const switcher=document.createElement('script');
   switcher.src='/assets/personal-switch.js';
@@ -461,7 +461,7 @@ async function showReader(slugText,localItem=null,preloadedItem=null){
 }
 function renderAdminLogin(){
  root.innerHTML='<div class="login-screen"><div class="login-box" style="max-width:410px;width:calc(100% - 32px)">'+
-  '<div class="brand" style="margin-bottom:14px">MS<em>WQ</em></div>'+
+  '<div class="brand" style="margin-bottom:14px"><span class="zw-mark" aria-hidden="true">Z<em>W</em></span><span class="zw-name">ZNM_WQ</span></div>'+
   '<h1>管理员安全登录</h1><p class="muted">需要管理员密码和 Google Authenticator 动态验证码。</p>'+
   '<form id="mswqAdminLogin" autocomplete="on" class="stack" style="gap:16px">'+
   '<div class="field"><label for="mswqAdminPassword">管理员密码</label><input id="mswqAdminPassword" name="password" type="password" required autocomplete="current-password" placeholder="输入管理员密码"></div>'+
@@ -520,7 +520,7 @@ async function loadAdmin(){
 }
 function sideNav(){
  const links=[['dashboard','◫','总览'],['library','☰','内容管理'],['categories','☷','分类管理'],['bookmarks','▣','网址收藏'],['profile','◈','个人名片'],['html-files','▣','HTML 文件管理'],['icons','▧','图标管理'],['ip-access','⛨','IP 访问限制'],['assets','▤','文件素材'],['settings','⚙','前台设置'],['import','⇧','导入与备份'],['legacy','▦','原版流程编辑器'],['legacy-docx','▣','DOCX 模板后台'],['telegram-bot','✈','Telegram 机器人'],['holiday-bot','◷','节假日推送机器人'],['gmail-monitor','✉','Gmail 邮件监控']];
- return '<aside class="admin-sidebar"><div class="admin-side-header"><div class="brand">MS<em>WQ</em></div><div class="muted tiny">统一内容管理系统</div></div><nav class="admin-side-menu">'+links.map(x=>'<button class="admin-nav '+(S.tab===x[0]||S.tab==='editor'&&S.returnTab===x[0]?'active':'')+'" data-action="tab" data-id="'+x[0]+'">'+x[1]+' '+x[2]+'</button>').join('')+'</nav><div class="admin-side-foot"><div>Google 双重验证 · 已登录</div><div class="flex" style="margin-top:12px;gap:12px"><a href="/" target="_blank">打开前台 ↗</a><button class="btn sm" data-action="admin-logout">退出登录</button></div></div></aside>';
+ return '<aside class="admin-sidebar"><div class="admin-side-header"><div class="brand"><span class="zw-mark" aria-hidden="true">Z<em>W</em></span><span class="zw-name">ZNM_WQ</span></div><div class="muted tiny">统一内容管理系统</div></div><nav class="admin-side-menu">'+links.map(x=>'<button class="admin-nav '+(S.tab===x[0]||S.tab==='editor'&&S.returnTab===x[0]?'active':'')+'" data-action="tab" data-id="'+x[0]+'">'+x[1]+' '+x[2]+'</button>').join('')+'</nav><div class="admin-side-foot"><div>Google 双重验证 · 已登录</div><div class="flex" style="margin-top:12px;gap:12px"><a href="/" target="_blank">打开前台 ↗</a><button class="btn sm" data-action="admin-logout">退出登录</button></div></div></aside>';
 }
 const adminPanelCache=new Map();
 const adminScrollPositions=new Map();
@@ -532,7 +532,7 @@ function discardAdminPanelCache(kind){
 }
 function adminRender(){
  const heading={dashboard:'后台总览',library:'内容管理',categories:'分类管理',bookmarks:'网址收藏管理',profile:'个人名片管理',editor:'内容编辑','html-files':'HTML 文件管理',icons:'图标管理','ip-access':'IP 访问限制',assets:'素材与文件管理',settings:'公开首页设置',import:'导入 / 导出',legacy:'原版流程编辑器','legacy-docx':'DOCX 模板后台','telegram-bot':'Telegram 机器人','holiday-bot':'节假日推送机器人','gmail-monitor':'Gmail 邮件监控'}[S.tab]||'管理后台';
- const summary={dashboard:'统一管理流程、剧本、页面与文档入口',library:'草稿不会被公开，点击发布后用户即可查看',categories:'全部分类都能重命名、拖动排序、隐藏、删除和恢复，不影响原有内容',bookmarks:'管理网址收藏列表并发布到前台',profile:'自由添加文字、链接、图片和视频',editor:'编辑完成后可以保存草稿或直接发布','html-files':'上传和管理 HTML 网页和完整工具包；支持预览、源文件与 ZIP 下载',icons:'独立图标库：不与文件素材重复、同步或互相删除','ip-access':'只有白名单 IP 可以访问前台网站及 HTML 工具',assets:'图片与文件保存在 MSWQ 独立文件存储',settings:'更改公开页面标题、描述、布局与公告',import:'兼容群剧本和个人流程原版 JSON 备份',legacy:'你上传的完整本地编辑器，可直接同步发布到 MSWQ','legacy-docx':'仅管理员可进入原 DOCX 模板管理功能','telegram-bot':'配置 Telegram 计算助手，自动连接和管理机器人','holiday-bot':'独立群组机器人，每天纽约时间上午 9 点推送','gmail-monitor':'绑定多个 Gmail 邮箱，统一发送邮件到达通知'}[S.tab];
+ const summary={dashboard:'统一管理流程、剧本、页面与文档入口',library:'草稿不会被公开，点击发布后用户即可查看',categories:'全部分类都能重命名、拖动排序、隐藏、删除和恢复，不影响原有内容',bookmarks:'管理网址收藏列表并发布到前台',profile:'自由添加文字、链接、图片和视频',editor:'编辑完成后可以保存草稿或直接发布','html-files':'上传和管理 HTML 网页和完整工具包；支持预览、源文件与 ZIP 下载',icons:'独立图标库：不与文件素材重复、同步或互相删除','ip-access':'只有白名单 IP 可以访问前台网站及 HTML 工具',assets:'图片与文件保存在 ZNM_WQ 独立文件存储',settings:'更改公开页面标题、描述、布局与公告',import:'兼容群剧本和个人流程原版 JSON 备份',legacy:'你上传的完整本地编辑器，可直接同步发布到 ZNM_WQ','legacy-docx':'仅管理员可进入原 DOCX 模板管理功能','telegram-bot':'配置 Telegram 计算助手，自动连接和管理机器人','holiday-bot':'独立群组机器人，每天纽约时间上午 9 点推送','gmail-monitor':'绑定多个 Gmail 邮箱，统一发送邮件到达通知'}[S.tab];
  const action=S.tab==='library'?'<button class="btn green" data-action="new-html-card">＋ 添加 HTML 卡片</button><button class="btn green" data-action="open-docx-create">＋ 添加 DOCX 入口</button><button class="btn primary" data-action="new-item">＋ 新建其他内容</button>':S.tab==='bookmarks'||S.tab==='profile'?'<button class="btn green" data-action="new-special" data-id="'+S.tab+'">＋ 新建'+(S.tab==='profile'?'个人名片':'网址收藏夹')+'</button>':S.tab==='editor'?'<button class="btn" data-action="tab" data-id="'+esc(S.returnTab||'library')+'">← 返回列表</button>':'<a href="/" target="_blank" class="btn sm">查看前台 ↗</a>';
  // Both large editors are mounted once and reused. Hiding an iframe
  // retains its document, unsaved form state and initialized scripts.
@@ -663,7 +663,7 @@ function adminPanel(){
  if(S.tab==='dashboard'){
   const published=S.items.filter(x=>x.status==='published').length;
   const draft=S.items.length-published;
-  return '<div class="stats"><div class="stat"><span>全部内容</span><strong>'+S.items.length+'</strong></div><div class="stat"><span>已发布</span><strong>'+published+'</strong></div><div class="stat"><span>草稿</span><strong>'+draft+'</strong></div><div class="stat"><span>内容类型</span><strong>'+Object.keys(typeNames).length+'</strong></div></div>'+row('快捷管理','创建内容后可独立生成公开链接','<div class="flex" style="flex-wrap:wrap"><button class="btn green" data-action="open-docx-create">＋ 添加 DOCX 入口</button><button class="btn primary" data-action="new-item">＋ 新建流程 / 页面</button><button class="btn" data-action="tab" data-id="import">导入旧编辑器备份</button><button class="btn" data-action="tab" data-id="assets">上传图片或文件</button><a class="btn" href="/" target="_blank">查看公开首页</a></div>')+row('使用顺序','', '<div class="stack muted">① 在内容管理中创建个人流程、群剧本或页面 → ② 添加步骤、按钮、附件 → ③ 保存草稿并预览 → ④ 发布并复制公开链接。<br>DOCX 模块已完全使用 MSWQ 自己的模板数据库与文件存储，不依赖旧 MS_KHMB 服务。</div>');
+  return '<div class="stats"><div class="stat"><span>全部内容</span><strong>'+S.items.length+'</strong></div><div class="stat"><span>已发布</span><strong>'+published+'</strong></div><div class="stat"><span>草稿</span><strong>'+draft+'</strong></div><div class="stat"><span>内容类型</span><strong>'+Object.keys(typeNames).length+'</strong></div></div>'+row('快捷管理','创建内容后可独立生成公开链接','<div class="flex" style="flex-wrap:wrap"><button class="btn green" data-action="open-docx-create">＋ 添加 DOCX 入口</button><button class="btn primary" data-action="new-item">＋ 新建流程 / 页面</button><button class="btn" data-action="tab" data-id="import">导入旧编辑器备份</button><button class="btn" data-action="tab" data-id="assets">上传图片或文件</button><a class="btn" href="/" target="_blank">查看公开首页</a></div>')+row('使用顺序','', '<div class="stack muted">① 在内容管理中创建个人流程、群剧本或页面 → ② 添加步骤、按钮、附件 → ③ 保存草稿并预览 → ④ 发布并复制公开链接。<br>DOCX 模块已完全使用 ZNM_WQ 自己的模板数据库与文件存储，不依赖旧 MS_KHMB 服务。</div>');
  }
  if(S.tab==='bookmarks'||S.tab==='profile'){
   const kind=S.tab,rows=S.items.filter(x=>x.kind===kind);
@@ -991,7 +991,7 @@ function htmlFilesHtml(){
  return '<div class="html-manager-page"><div id="mswqHtmlPkgMount"></div>'+
  row('上传独立 HTML','如果网页还有外部图标、图片、JS 或 CSS，请优先使用上方的 ZIP / 文件夹上传工具，避免缺少资源。',
   '<div class="field"><label>选择单独的 .html / .htm 文件（单文件最大 35MB）</label><input type="file" id="assetUpload" accept=".html,.htm,text/html" multiple></div>'+
-  '<div class="flex" style="flex-wrap:wrap"><button class="btn primary" data-action="upload-assets">上传 HTML</button><span class="muted small">所有文件仍保存在原 MSWQ 文件库，不影响前台已发布的卡片。</span></div>')+
+  '<div class="flex" style="flex-wrap:wrap"><button class="btn primary" data-action="upload-assets">上传 HTML</button><span class="muted small">所有文件仍保存在原 ZNM_WQ 文件库，不影响前台已发布的卡片。</span></div>')+
  row('已上传的 HTML 文件','包含以前上传的独立 HTML 和 ZIP / 文件夹工具包；下载 ZIP 会保留配套文件和相对目录结构。',
   '<div class="html-manager-head"><input id="mswqHtmlSearch" type="search" placeholder="搜索 HTML 文件名…" autocomplete="off" aria-label="搜索 HTML 文件"><span class="muted small" id="mswqHtmlCount">共 '+files.length+' 个 HTML 文件</span></div>'+
   '<div class="html-manager-list">'+(cards||'<div class="empty">还没有上传 HTML 文件，可在上方添加。</div>')+'</div>')+
@@ -1033,7 +1033,7 @@ function ipBotPanel(){
 
 function ipAccessHtml(){
  const data=S.ipAccess||{},ips=data.ips||[];
- return row('前端网站 IP 白名单','只有已添加 IP 能访问 MSWQ 前端及本站独立 HTML 工具，其他访问统一返回 403。',
+ return row('前端网站 IP 白名单','只有已添加 IP 能访问 ZNM_WQ 前端及本站独立 HTML 工具，其他访问统一返回 403。',
   '<div class="notice"><strong>当前访问 IP：</strong><code>'+esc(data.currentIp||'无法识别')+'</code> '+
   '<button class="btn sm green" data-action="allow-my-ip" '+(!data.currentIp||ips.includes(data.currentIp)?'disabled':'')+'>＋ 将当前 IP 加入</button></div>'+
   '<div class="notice" style="margin-top:12px">白名单现有 '+ips.length+' 个 IP。'+(!ips.length?'当前尚无获准 IP，所有前端访问都会被拒绝。':'保存后立即生效，请先保留自己的 IP。')+
@@ -1105,11 +1105,11 @@ function categoryManagerHtml(){
 function settingsHtml(){
  const s=S.settings||{};
  return row('首页文案与展示','只影响本站的公开首页，不会覆盖任何旧系统',
-  field('网站名称',s.brand,'brand')+field('首页大标题',s.headline,'headline')+field('首页说明',s.description,'description','','textarea')+field('公告（可留空）',s.announcement,'announcement','','textarea')+field('页脚版权文字',s.footer,'footer')+'<div class="field"><label>公开首页布局</label><select data-field="layout"><option value="grid" '+(s.layout==='grid'?'selected':'')+'>标准卡片</option><option value="compact" '+(s.layout==='compact'?'selected':'')+'>紧凑四列</option><option value="list" '+(s.layout==='list'?'selected':'')+'>横向列表</option></select></div>'+field('DOCX 公开工作台路径',s.docx_url,'docx_url')+'<button class="btn" data-action="tab" data-id="categories">管理首页分类筛选栏 →</button><div class="notice">MSWQ 的 DOCX 公开页面已去除管理员按钮，并通过只读接口加载原模板。模板增删、原文编辑仍需在原有文档后台操作，后续可完整迁移到 MSWQ。</div><button class="btn green" data-action="save-settings">保存网站设置</button>');
+  field('网站名称',s.brand,'brand')+field('首页大标题',s.headline,'headline')+field('首页说明',s.description,'description','','textarea')+field('公告（可留空）',s.announcement,'announcement','','textarea')+field('页脚版权文字',s.footer,'footer')+'<div class="field"><label>公开首页布局</label><select data-field="layout"><option value="grid" '+(s.layout==='grid'?'selected':'')+'>标准卡片</option><option value="compact" '+(s.layout==='compact'?'selected':'')+'>紧凑四列</option><option value="list" '+(s.layout==='list'?'selected':'')+'>横向列表</option></select></div>'+field('DOCX 公开工作台路径',s.docx_url,'docx_url')+'<button class="btn" data-action="tab" data-id="categories">管理首页分类筛选栏 →</button><div class="notice">ZNM_WQ 的 DOCX 公开页面已去除管理员按钮，并通过只读接口加载原模板。模板增删、原文编辑仍需在原有文档后台操作，后续可完整迁移到 ZNM_WQ。</div><button class="btn green" data-action="save-settings">保存网站设置</button>');
 }
 function importHtml(){
  return row('导入旧版流程','从上传的原始编辑器导出「编辑备份 JSON」，再上传到这里',
- '<div class="notice">支持「群剧本」和「个人流程」两种 JSON。导入后默认是草稿，不会直接对外公开。包含的附件会尽可能导入到本站文件库。</div><div class="field" style="margin-top:15px"><label>选择 .json 备份文件</label><input type="file" id="importFile" accept=".json,application/json"></div><button class="btn primary" data-action="import-json">导入到草稿库</button><hr style="border:0;border-top:1px solid #444;margin:25px 0"><h3>全站迁移备份（ZIP）</h3><p class="small muted">一键下载完整迁移 ZIP：原版源码、全部内容与 HTML、两套 D1 数据、R2 图片/图标/文件与元数据、DOCX KV 与历史版本。每次下载都读取最新内容。新账号迁移只需把这份 ZIP 上传一次到新 GitHub 仓库的 Releases 附件，然后给新 GPT 发送重建指令；不需要自己向 Cloudflare 上传数据。密码和动态密钥在新账号重新生成。</p><div class="flex" style="flex-wrap:wrap;gap:10px"><a class="btn green" href="/api/admin/backup/export" download>⬇ 下载完整迁移 ZIP</a><button class="btn" data-action="backup-inventory">检查完整备份范围</button></div><p class="small muted" style="margin-top:12px">ZIP 可能超过 GitHub 普通源码文件大小限制，请上传到新仓库的 Releases 附件（Tag：mswq-migration），不要提交到源码目录。新 GPT 按 ZIP 中的 PROMPT-FOR-NEW-GPT.md 和 REBUILD-MSWQ.md 自动重建。打包期间请勿编辑或发布。</p><hr style="border:0;border-top:1px solid #444;margin:25px 0"><h3>旧版普通 JSON 导出</h3><p class="small muted">仅导出内容、设置和页面结构；不包含图片或其他文件二进制。</p><button class="btn" data-action="export-all">导出本站 JSON（仅内容）</button><p style="margin-top:20px" class="small muted">目前支持的直接导入格式为原版流程备份；本站 JSON 主要用于恢复依据，不提供一键整体恢复。</p>');
+ '<div class="notice">支持「群剧本」和「个人流程」两种 JSON。导入后默认是草稿，不会直接对外公开。包含的附件会尽可能导入到本站文件库。</div><div class="field" style="margin-top:15px"><label>选择 .json 备份文件</label><input type="file" id="importFile" accept=".json,application/json"></div><button class="btn primary" data-action="import-json">导入到草稿库</button><hr style="border:0;border-top:1px solid #444;margin:25px 0"><h3>全站迁移备份（ZIP）</h3><p class="small muted">一键下载完整迁移 ZIP：原版源码、全部内容与 HTML、两套 D1 数据、R2 图片/图标/文件与元数据、DOCX KV 与历史版本。每次下载都读取最新内容。新账号迁移只需把这份 ZIP 上传一次到新 GitHub 仓库的 Releases 附件，然后给新 GPT 发送重建指令；不需要自己向 Cloudflare 上传数据。密码和动态密钥在新账号重新生成。</p><div class="flex" style="flex-wrap:wrap;gap:10px"><a class="btn green" href="/api/admin/backup/export" download>⬇ 下载完整迁移 ZIP</a><button class="btn" data-action="backup-inventory">检查完整备份范围</button></div><p class="small muted" style="margin-top:12px">ZIP 可能超过 GitHub 普通源码文件大小限制，请上传到新仓库的 Releases 附件（Tag：mswq-migration），不要提交到源码目录。新 GPT 按 ZIP 中的 PROMPT-FOR-NEW-GPT.md 和 REBUILD-ZNM_WQ.md 自动重建。打包期间请勿编辑或发布。</p><hr style="border:0;border-top:1px solid #444;margin:25px 0"><h3>旧版普通 JSON 导出</h3><p class="small muted">仅导出内容、设置和页面结构；不包含图片或其他文件二进制。</p><button class="btn" data-action="export-all">导出本站 JSON（仅内容）</button><p style="margin-top:20px" class="small muted">目前支持的直接导入格式为原版流程备份；本站 JSON 主要用于恢复依据，不提供一键整体恢复。</p>');
 }
 function upsertAdminItem(item){
  if(!item?.id)return;
@@ -1136,7 +1136,7 @@ async function loadMediaList(kind,force=false){
  }
  if(!force&&S[flag]){
   if(Date.now()-state.stamp>45000&&!state.pending)
-   void loadMediaList(kind,true).catch(e=>console.warn('MSWQ media sync:',e.message));
+   void loadMediaList(kind,true).catch(e=>console.warn('ZNM_WQ media sync:',e.message));
   return S[field];
  }
  if(state.pending)return state.pending;
@@ -1583,7 +1583,7 @@ case 'retry-bookmarks':{
  case 'import-json':await importJSON();break;
  case 'export-all':{
   const data=await api('/api/admin/export');
-  download('MSWQ-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(data,null,2),'application/json');break;
+  download('ZNM_WQ-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(data,null,2),'application/json');break;
  }
  default:break;
  }
@@ -1643,8 +1643,8 @@ async function uploadPreview(kind,id,file){
   const tiny=await createSmallPreview(file);
   if(!tiny||tiny.size>300000)return;
   const res=await fetch(thumbUrl(kind,id),{method:'PUT',headers:{'content-type':'image/webp'},body:tiny,credentials:'same-origin'});
-  if(!res.ok)console.warn('MSWQ thumbnail not stored:',res.status);
- }catch(e){console.warn('MSWQ thumbnail generation skipped:',e.message)}
+  if(!res.ok)console.warn('ZNM_WQ thumbnail not stored:',res.status);
+ }catch(e){console.warn('ZNM_WQ thumbnail generation skipped:',e.message)}
 }
 
 async function uploadIcons(){
@@ -1738,7 +1738,7 @@ document.addEventListener('click',async e=>{
    if(history.length>1){e.preventDefault();history.back();return;}
    try{const r=new URL(document.referrer);if(r.origin===location.origin&&r.href!==location.href){e.preventDefault();location.assign(r.href);return;}}catch{}
   }
-  // A directly opened link has no preceding MSWQ page; href="/" is the fallback.
+  // A directly opened link has no preceding ZNM_WQ page; href="/" is the fallback.
  }
  const b=e.target.closest('[data-action]');if(!b)return;
  try{await perform(b.dataset.action,b.dataset.id,b)}catch(err){console.error(err);toast('操作失败：'+err.message)}
@@ -1955,7 +1955,7 @@ async function boot(){
  if(location.pathname==='/admin')return openAdmin();
  if(location.pathname.startsWith('/view/'))return showReader(decodeURIComponent(location.pathname.slice(6)));
  // Previously shared /docx?template=... and /?template=... should now have
- // the same MSWQ navigation + back button as newly copied document links.
+ // the same ZNM_WQ navigation + back button as newly copied document links.
  if((location.pathname==='/docx'||location.pathname==='/docx/'||location.pathname==='/')&&/^[a-f0-9-]{16,60}$/i.test(new URLSearchParams(location.search).get('template')||''))return showReader('docx-workspace');
  await showHome();
 }
