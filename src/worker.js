@@ -313,11 +313,12 @@ function resolvedItemSubgroup(item,settings){
 }
 async function fetchPublic(env){
  // Fetch independent homepage data in parallel instead of serial round-trips.
- const [items,settings]=await Promise.all([
+ const [items,settings,guardianArt]=await Promise.all([
   env.DB.prepare("SELECT * FROM items WHERE status='published' ORDER BY sort_order ASC, updated_at DESC").all(),
-  config(env)
+  config(env),
+  env.FILES.head('home-decoration/guardians.webp').catch(()=>null)
  ]);
- const publicSettings={...settings};delete publicSettings.item_subgroups;
+ const publicSettings={...settings,guardianArtAvailable:!!guardianArt};delete publicSettings.item_subgroups;
  return {ok:true,settings:publicSettings,items:(items.results||[]).map(r=>resolvedItemSubgroup(record(r,false),settings))};
 }
 async function saveItem(env,item,old=null) {
