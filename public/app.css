@@ -303,5 +303,53 @@ body:has(.public-docx-workspace){height:100vh;height:100dvh;overflow:hidden}
 /* IP restriction control */
 .ip-policy-control{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:14px 16px;background:var(--panel2);border:1px solid var(--line);border-radius:12px}.ip-policy-control strong{display:block;margin-bottom:4px}.ip-policy-switch{display:inline-flex;align-items:center;gap:9px;flex:none;color:var(--text);background:transparent;border:0;padding:6px 0;font-weight:700}.ip-policy-track{display:inline-flex;align-items:center;width:48px;height:27px;padding:3px;border:1px solid #53616a;border-radius:99px;background:#354047;transition:background .15s,border-color .15s;box-sizing:border-box}.ip-policy-track>span{display:block;width:19px;height:19px;flex:0 0 19px;border-radius:50%;background:#f0f5f7;transition:transform .15s;box-shadow:0 1px 4px #0006}.ip-policy-switch.is-on .ip-policy-track{background:#11788a;border-color:#13b8d0}.ip-policy-switch.is-on .ip-policy-track>span{transform:translateX(20px)}.ip-policy-switch:focus-visible{outline:2px solid #13b8d0;outline-offset:4px;border-radius:6px}
 
-/* ZNM_WQ decorative guardians: side-only art, no interaction. */
-.zw-home-stage{position:relative;isolation:isolate;overflow:hidden}.zw-home-stage::before,.zw-home-stage::after{display:none;content:"";position:absolute;top:0;z-index:1;pointer-events:none;user-select:none;background-image:url("/api/public/guardian-art");background-repeat:no-repeat;background-size:200% 100%;width:min(calc((100% - 1320px)/2),560px);aspect-ratio:470/728}.zw-home-stage::before{left:0;background-position:left top}.zw-home-stage::after{right:0;background-position:right top}.zw-home-stage>.site-content{position:relative;z-index:2}.zw-home-stage>.hero> *{position:relative;z-index:2}@media(min-width:1680px){.zw-home-stage::before,.zw-home-stage::after{display:block}}
+
+/* ZNM_WQ guardians: responsive, decorative only, existing content stays interactive. */
+.zw-home-stage{position:relative;isolation:isolate;overflow:hidden}
+.zw-home-stage.has-guardians{--zw-rail:0px;--zw-gap:18px}
+.zw-guardian-scene{display:none;pointer-events:none;user-select:none;z-index:1}
+.has-guardians .zw-guardian-scene{display:block}
+.zw-guardian{position:absolute;display:block;pointer-events:none;background-image:url("/api/public/guardian-art");background-repeat:no-repeat;background-size:200% auto;background-position:0 0;mask-image:linear-gradient(to bottom,#000 0%,#000 82%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 82%,transparent 100%)}
+.zw-guardian--left{left:0;background-position:left top}
+.zw-guardian--right{right:0;background-position:right top}
+.has-guardians>.site-content{position:relative;z-index:2;min-width:0;container-type:inline-size;container-name:zw-cards}
+.has-guardians>.hero> :not(.zw-guardian-scene){position:relative;z-index:2}
+.has-guardians>.hero h1{overflow-wrap:anywhere}
+.has-guardians>.hero .search-box{width:100%}
+.has-guardians .tile,.has-guardians .tile-body{min-width:0}
+.has-guardians .tile h3{overflow-wrap:anywhere}
+.has-guardians .grid:not(.list-view){grid-template-columns:repeat(3,minmax(0,1fr))}
+.has-guardians .grid.compact-view{grid-template-columns:repeat(4,minmax(0,1fr))}
+@container zw-cards (max-width:900px){.has-guardians .grid.compact-view{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container zw-cards (max-width:650px){.has-guardians .grid:not(.list-view),.has-guardians .grid.compact-view{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container zw-cards (max-width:450px){.has-guardians .grid:not(.list-view),.has-guardians .grid.compact-view{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:1200px){
+ .zw-home-stage.has-guardians{--zw-rail:min(clamp(190px,20.5vw,470px),max(170px,calc((100svh - 82px)*.6456)));min-height:calc(var(--zw-rail)*1.54894)}
+ .has-guardians>.hero{padding-inline:calc(var(--zw-rail) + var(--zw-gap));position:static}
+ .has-guardians>.hero h1{font-size:clamp(32px,3.2vw,58px)}
+ .has-guardians>.site-content{width:calc(100% - 2*var(--zw-rail) - 2*var(--zw-gap));max-width:1320px;padding-inline:0}
+ .has-guardians .zw-guardian-scene{position:absolute;inset:0;overflow:hidden}
+ .has-guardians .zw-guardian{width:var(--zw-rail);aspect-ratio:470/728;top:clamp(0px,1.2vh,15px);mask-image:linear-gradient(to bottom,#000 0%,#000 88%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 88%,transparent 100%)}
+ .has-guardians .zw-guardian:after{content:"";position:absolute;left:15%;right:15%;top:86%;height:7%;border-radius:50%;background:radial-gradient(ellipse,#13b8d02b,transparent 70%);animation:zw-halo-breathe 6s ease-in-out infinite}
+}
+@media(min-width:768px) and (max-width:1199px){
+ .zw-home-stage.has-guardians{--zw-rail:clamp(130px,19vw,225px)}
+ .has-guardians>.hero{position:relative;padding:55px calc(var(--zw-rail) + 14px) 50px;min-height:260px}
+ .has-guardians>.hero h1{font-size:clamp(26px,3.5vw,42px)}
+ .has-guardians .zw-guardian-scene{position:absolute;inset:0;overflow:hidden}
+ .has-guardians .zw-guardian{top:10px;width:var(--zw-rail);height:clamp(150px,22vw,240px)}
+ .has-guardians>.site-content{width:100%;max-width:1320px}
+}
+@media(max-width:767px){
+ .has-guardians>.hero{padding:12px 16px 32px}
+ .has-guardians .zw-guardian-scene{position:relative;width:100%;max-width:560px;margin:0 auto 12px;height:clamp(145px,39vw,260px);overflow:hidden}
+ .has-guardians .zw-guardian{top:0;width:50%;height:100%}
+ .has-guardians>.hero h1{font-size:clamp(24px,6vw,38px);margin:10px auto}
+ .has-guardians>.hero .search-box{margin-top:20px}
+ .has-guardians>.site-content{width:100%;padding-inline:14px}
+}
+.zw-guardian-scene:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 5% 18%,#13b8d0 0 1px,transparent 2px),radial-gradient(circle at 18% 9%,#f0f5f7 0 1px,transparent 2px),radial-gradient(circle at 94% 27%,#13b8d0 0 1px,transparent 2px),radial-gradient(circle at 83% 13%,#f0f5f7 0 1px,transparent 2px);opacity:.35;animation:zw-star-breathe 8s ease-in-out infinite}
+@keyframes zw-halo-breathe{0%,100%{opacity:.35;transform:scale(.95)}50%{opacity:.85;transform:scale(1.06)}}
+@keyframes zw-star-breathe{0%,100%{opacity:.22;transform:translateY(0)}50%{opacity:.55;transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.zw-guardian-scene:after,.zw-guardian:after{animation:none!important}}
+
