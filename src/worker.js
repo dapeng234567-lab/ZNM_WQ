@@ -766,6 +766,11 @@ async function handler(req,env){
  }
  if(method==='GET'&&p==='/api/health')return out({ok:true,app:'ZNM_WQ',version:'1.5.3',testMode:false,twoFactor:true});
  if(method==='GET'&&p==='/api/public/bookmark-preview')return bookmarkPreview(req);
+ if((method==='GET'||method==='HEAD')&&p==='/api/public/guardian-art'){
+  const obj=await env.FILES.get('home-decoration/guardians.webp');
+  if(!obj)return fail('尚未上传首页装饰素材',404);
+  return new Response(method==='HEAD'?null:obj.body,{headers:{'content-type':'image/webp','cache-control':'private, no-cache','etag':obj.httpEtag,'x-content-type-options':'nosniff'}});
+ }
  if(method==='GET'&&p==='/api/public')return out(await fetchPublic(env));
  if(method==='GET'&&p.startsWith('/api/public/item/')){
   const slug=decodeURIComponent(p.slice('/api/public/item/'.length));
@@ -839,6 +844,21 @@ async function handler(req,env){
 
 
  if(p===IP_BOT_API)return ipBotAdmin(req,env);
+ if(p==='/api/admin/guardian-art'&&method==='PUT'){
+  if(req.headers.get('content-type')?.split(';')[0]!=='image/webp')return fail('请上传指定的 WebP 装饰素材',400);
+  if(Number(req.headers.get('content-length')||0)>2097152)return fail('图片不能超过 2MB',413);
+  const bytes=new Uint8Array(await req.arrayBuffer());
+  if(bytes.length<30||bytes.length>2097152)return fail('图片大小无效',400);
+  const sig=(a,b)=>String.fromCharCode(...bytes.slice(a,b));
+  if(sig(0,4)!=='RIFF'||sig(8,12)!=='WEBP'||sig(12,16)!=='VP8X')return fail('请选择提供的双角色 WebP 素材',400);
+  const n=i=>1+bytes[i]+256*bytes[i+1]+65536*bytes[i+2];
+  if(n(24)!==940||n(27)!==728)return fail('请选择 940 × 728 的双角色装饰素材',400);
+  await env.FILES.put('home-decoration/guardians.webp',bytes,{httpMetadata:{contentType:'image/webp'}});
+  return out({ok:true});
+ }
+ if(p==='/api/admin/guardian-art'&&method==='DELETE'){
+  await env.FILES.delete('home-decoration/guardians.webp');return out({ok:true});
+ }
  if(method==='GET'&&p==='/api/admin/ip-access'){
   const policy=await siteIpList(env);
   return out({ok:true,...policy,currentIp:normalizedClientIP(req.headers.get('cf-connecting-ip'))||''});
