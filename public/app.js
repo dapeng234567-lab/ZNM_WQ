@@ -265,7 +265,7 @@ function homeRender(){
   if(search)search.placeholder=isBookmarkTab?'搜索网址名称、域名、备注…':'搜索流程、剧本、文档、关键词…';
   return;
  }
- root.innerHTML=publicHeader()+'<section class="hero"><div class="hero-kicker">ZNM_WQ DIGITAL WORKSPACE</div><h1>'+esc(c.headline||'内容与工具中心')+'</h1><p>'+esc(c.description||'打开你需要的流程或工具')+'</p><div class="search-box"><span>⌕</span><input id="homeSearch" placeholder="'+(isBookmarkTab?'搜索网址名称、域名、备注…':'搜索流程、剧本、文档、关键词…')+'" value="'+esc(S.search)+'" autocomplete="off"></div></section><main class="site-content">'+(c.announcement?'<div class="notice" style="margin-bottom:22px">'+esc(c.announcement)+'</div>':'')+'<div class="filters">'+types.map(t=>'<button class="filter '+(S.filter===t?'active':'')+'" data-action="filter" data-id="'+t+'">'+(t==='all'?'全部内容':esc(typeNames[t]))+'</button>').join('')+'<span id="mswqHomeCount" class="muted small" style="margin-left:auto">'+count+' 个'+(isBookmarkTab?'网址':'内容')+'</span></div><div id="mswqHomeResults" data-home-cache-key="'+(S.search.trim()?'':esc(S.filter))+'">'+content+'</div></main><footer class="footer">'+esc(c.footer||'© ZNM_WQ · 内容发布平台')+'</footer>';
+ root.innerHTML=publicHeader()+'<div class="zw-home-stage"><section class="hero"><div class="hero-kicker">ZNM_WQ DIGITAL WORKSPACE</div><h1>'+esc(c.headline||'内容与工具中心')+'</h1><p>'+esc(c.description||'打开你需要的流程或工具')+'</p><div class="search-box"><span>⌕</span><input id="homeSearch" placeholder="'+(isBookmarkTab?'搜索网址名称、域名、备注…':'搜索流程、剧本、文档、关键词…')+'" value="'+esc(S.search)+'" autocomplete="off"></div></section><main class="site-content">'+(c.announcement?'<div class="notice" style="margin-bottom:22px">'+esc(c.announcement)+'</div>':'')+'<div class="filters">'+types.map(t=>'<button class="filter '+(S.filter===t?'active':'')+'" data-action="filter" data-id="'+t+'">'+(t==='all'?'全部内容':esc(typeNames[t]))+'</button>').join('')+'<span id="mswqHomeCount" class="muted small" style="margin-left:auto">'+count+' 个'+(isBookmarkTab?'网址':'内容')+'</span></div><div id="mswqHomeResults" data-home-cache-key="'+(S.search.trim()?'':esc(S.filter))+'">'+content+'</div></main></div><footer class="footer">'+esc(c.footer||'© ZNM_WQ · 内容发布平台')+'</footer>';
 }
 function anchorButton(label,url){
  if(!urlOk(url))return '';
@@ -1106,7 +1106,9 @@ function categoryManagerHtml(){
 }
 function settingsHtml(){
  const s=S.settings||{};
- return row('首页文案与展示','只影响本站的公开首页，不会覆盖任何旧系统',
+ return row('首页星际守护者','仅用于宽屏首页左右装饰，不改变内容、卡片或任何功能。',
+  '<div class="field"><label>双角色装饰素材（WebP）</label><input id="zwGuardianArt" type="file" accept="image/webp,.webp"></div><div class="flex" style="flex-wrap:wrap"><button class="btn primary" data-action="upload-guardian-art">上传并启用</button><button class="btn" data-action="remove-guardian-art">移除装饰</button></div><p class="muted small">使用提供的 ZNM_WQ-guardians.webp 文件即可。窄屏自动隐藏，不遮挡中间页面。</p>')+
+ row('首页文案与展示','只影响本站的公开首页，不会覆盖任何旧系统',
   field('网站名称',s.brand,'brand')+field('首页大标题',s.headline,'headline')+field('首页说明',s.description,'description','','textarea')+field('公告（可留空）',s.announcement,'announcement','','textarea')+field('页脚版权文字',s.footer,'footer')+'<div class="field"><label>公开首页布局</label><select data-field="layout"><option value="grid" '+(s.layout==='grid'?'selected':'')+'>标准卡片</option><option value="compact" '+(s.layout==='compact'?'selected':'')+'>紧凑四列</option><option value="list" '+(s.layout==='list'?'selected':'')+'>横向列表</option></select></div>'+field('DOCX 公开工作台路径',s.docx_url,'docx_url')+'<button class="btn" data-action="tab" data-id="categories">管理首页分类筛选栏 →</button><div class="notice">ZNM_WQ 的 DOCX 公开页面已去除管理员按钮，并通过只读接口加载原模板。模板增删、原文编辑仍需在原有文档后台操作，后续可完整迁移到 ZNM_WQ。</div><button class="btn green" data-action="save-settings">保存网站设置</button>');
 }
 function importHtml(){
@@ -1585,6 +1587,16 @@ case 'retry-bookmarks':{
   await saveAllowedIps((S.ipAccess.ips||[]).filter(ip=>ip!==id));break;
  case 'upload-assets':await uploadAssets();break;
  case 'upload-icons':await uploadIcons();break;
+ case 'upload-guardian-art':{
+  const f=$('#zwGuardianArt')?.files?.[0];if(!f)return toast('请先选择双角色 WebP 文件');
+  if(f.size>2097152)return toast('图片不能超过 2MB');
+  el.disabled=true;try{await api('/api/admin/guardian-art',{method:'PUT',headers:{'content-type':'image/webp'},body:f});toast('星际守护者已启用，刷新前端即可查看')}finally{el.disabled=false}
+  break;
+ }
+ case 'remove-guardian-art':{
+  if(!confirm('移除首页两侧机器人装饰？'))break;
+  await api('/api/admin/guardian-art',{method:'DELETE'});adminRender();toast('首页装饰已移除');break;
+ }
  case 'save-settings':{
   const data=await api('/api/admin/settings',{method:'PUT',...jsonBody(S.settings)});
   S.settings=data.settings;adminRender();toast('首页设置已保存');break;
